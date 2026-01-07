@@ -3,26 +3,38 @@
     ViewData["Title"] = "Đăng ký";
     var roleText = Model.Role switch
     {
-        Webgiasu.Models.UserRole.Student => "Học sinh",
-        Webgiasu.Models.UserRole.Tutor => "Gia sư",
+        Webgiasu.Models.UserRole.Student => "Học viên",
+        Webgiasu.Models.UserRole.Tutor => "Giáo viên",
+        Webgiasu.Models.UserRole.University => "Nhà trường",
+        Webgiasu.Models.UserRole.MentorManager => "Quản lý Mentor",
+        Webgiasu.Models.UserRole.Mentor => "Mentor",
         _ => "Người dùng"
     };
     var roleIcon = Model.Role switch
     {
         Webgiasu.Models.UserRole.Student => "bi-person-circle",
         Webgiasu.Models.UserRole.Tutor => "bi-mortarboard",
+        Webgiasu.Models.UserRole.University => "bi-building",
+        Webgiasu.Models.UserRole.MentorManager => "bi-people-fill",
+        Webgiasu.Models.UserRole.Mentor => "bi-person-badge",
         _ => "bi-person"
     };
     var roleColor = Model.Role switch
     {
         Webgiasu.Models.UserRole.Student => "primary",
         Webgiasu.Models.UserRole.Tutor => "success",
+        Webgiasu.Models.UserRole.University => "warning",
+        Webgiasu.Models.UserRole.MentorManager => "orange",
+        Webgiasu.Models.UserRole.Mentor => "info",
         _ => "secondary"
     };
     var glowClass = Model.Role switch
     {
         Webgiasu.Models.UserRole.Student => "hover-glow-primary",
         Webgiasu.Models.UserRole.Tutor => "hover-glow-success",
+        Webgiasu.Models.UserRole.University => "hover-glow-warning",
+        Webgiasu.Models.UserRole.MentorManager => "hover-glow-orange",
+        Webgiasu.Models.UserRole.Mentor => "hover-glow-info",
         _ => "hover-glow-primary"
     };
 }
@@ -101,11 +113,60 @@
                             </div>
                         </div>
 
+                        <!-- Education Level Fields -->
+                        <div class="mb-4 fade-in-up delay-4">
+                            <label asp-for="EducationLevel" class="form-label fw-bold">
+                                <i class="bi bi-mortarboard-fill text-@roleColor me-1"></i> Trình độ học vấn <span class="text-danger">*</span>
+                            </label>
+                            <select asp-for="EducationLevel" class="form-control form-control-lg form-control-animated" id="educationLevel" required>
+                                <option value="">-- Chọn trình độ --</option>
+                                <option value="TieuHoc">Tiểu học</option>
+                                <option value="THCS">Trung học cơ sở</option>
+                                <option value="THPT">Trung học phổ thông</option>
+                                <option value="DaiHoc">Đại học</option>
+                            </select>
+                        </div>
+
+                        <!-- Grade Field (for TieuHoc, THCS, THPT) -->
+                        <div class="mb-4 fade-in-up delay-4" id="gradeSection" style="display: none;">
+                            <label asp-for="Grade" class="form-label fw-bold">
+                                <i class="bi bi-123 text-@roleColor me-1"></i> Lớp <span class="text-danger">*</span>
+                            </label>
+                            <select asp-for="Grade" class="form-control form-control-lg form-control-animated" id="gradeSelect">
+                                <option value="">-- Chọn lớp --</option>
+                            </select>
+                        </div>
+
+                        <!-- Faculty and Major Fields (for DaiHoc) -->
+                        <div id="universitySection" style="display: none;">
+                            <div class="row">
+                                <div class="col-md-6 mb-4 fade-in-up delay-4">
+                                    <label asp-for="Faculty" class="form-label fw-bold">
+                                        <i class="bi bi-building text-@roleColor me-1"></i> Khoa
+                                    </label>
+                                    <input asp-for="Faculty" class="form-control form-control-lg form-control-animated" placeholder="VD: Công nghệ thông tin" />
+                                </div>
+                                <div class="col-md-6 mb-4 fade-in-up delay-4">
+                                    <label asp-for="Major" class="form-label fw-bold">
+                                        <i class="bi bi-journal-code text-@roleColor me-1"></i> Ngành
+                                    </label>
+                                    <input asp-for="Major" class="form-control form-control-lg form-control-animated" placeholder="VD: Khoa học máy tính" />
+                                </div>
+                            </div>
+                        </div>
+
                         @if (Model.Role == Webgiasu.Models.UserRole.Tutor)
                         {
                             <div class="alert alert-warning border-0 shadow-sm alert-animated fade-in-up delay-4">
                                 <i class="bi bi-exclamation-triangle-fill me-2 icon-pulse"></i>
-                                <strong>Lưu ý quan trọng:</strong> Tài khoản gia sư cần được quản trị viên phê duyệt trước khi có thể sử dụng. Bạn sẽ nhận được thông báo qua email khi tài khoản được kích hoạt.
+                                <strong>Lưu ý quan trọng:</strong> Tài khoản giáo viên cần được quản trị viên phê duyệt trước khi có thể sử dụng. Bạn sẽ nhận được thông báo qua email khi tài khoản được kích hoạt.
+                            </div>
+                        }
+                        else if (Model.Role == Webgiasu.Models.UserRole.University)
+                        {
+                            <div class="alert alert-warning border-0 shadow-sm alert-animated fade-in-up delay-4">
+                                <i class="bi bi-info-circle-fill me-2 icon-pulse"></i>
+                                <strong>Thông tin:</strong> Tài khoản nhà trường sẽ được kích hoạt ngay sau khi đăng ký. Bạn có thể tạo và quản lý các lớp học đại học.
                             </div>
                         }
                         else
@@ -280,6 +341,44 @@
                 });
             });
             
+            // Education Level handling
+            const educationLevel = document.getElementById('educationLevel');
+            const gradeSection = document.getElementById('gradeSection');
+            const gradeSelect = document.getElementById('gradeSelect');
+            const universitySection = document.getElementById('universitySection');
+            
+            educationLevel.addEventListener('change', function() {
+                const level = this.value;
+                
+                // Reset
+                gradeSection.style.display = 'none';
+                universitySection.style.display = 'none';
+                gradeSelect.innerHTML = '<option value=\"\">-- Chọn lớp --</option>';
+                gradeSelect.required = false;
+                
+                if (level === 'TieuHoc') {
+                    gradeSection.style.display = 'block';
+                    gradeSelect.required = true;
+                    for (let i = 1; i <= 5; i++) {
+                        gradeSelect.innerHTML += `<option value=\"${i}\">Lớp ${i}</option>`;
+                    }
+                } else if (level === 'THCS') {
+                    gradeSection.style.display = 'block';
+                    gradeSelect.required = true;
+                    for (let i = 6; i <= 9; i++) {
+                        gradeSelect.innerHTML += `<option value=\"${i}\">Lớp ${i}</option>`;
+                    }
+                } else if (level === 'THPT') {
+                    gradeSection.style.display = 'block';
+                    gradeSelect.required = true;
+                    for (let i = 10; i <= 12; i++) {
+                        gradeSelect.innerHTML += `<option value=\"${i}\">Lớp ${i}</option>`;
+                    }
+                } else if (level === 'DaiHoc') {
+                    universitySection.style.display = 'block';
+                }
+            });
+            
             // Form validation
             document.getElementById('registerForm').addEventListener('submit', function(e) {
                 var password = document.getElementById('Password').value;
@@ -294,6 +393,20 @@
                 if (password.length < 6) {
                     e.preventDefault();
                     alert('Mật khẩu phải có ít nhất 6 ký tự!');
+                    return false;
+                }
+                
+                // Validate education level
+                const educationLevel = document.getElementById('educationLevel').value;
+                if (!educationLevel) {
+                    e.preventDefault();
+                    alert('Vui lòng chọn trình độ học vấn!');
+                    return false;
+                }
+                
+                if ((educationLevel === 'TieuHoc' || educationLevel === 'THCS' || educationLevel === 'THPT') && !gradeSelect.value) {
+                    e.preventDefault();
+                    alert('Vui lòng chọn lớp!');
                     return false;
                 }
             });

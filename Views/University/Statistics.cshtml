@@ -1,0 +1,255 @@
+﻿@{
+    ViewData["Title"] = "Thống kê";
+    Layout = "_UniversityLayout";
+}
+
+<div class="dashboard-container">
+    <!-- Page Header -->
+    <div class="page-header mb-4">
+        <h5 class="fw-bold mb-1 text-dark">
+            <i class="bi bi-graph-up text-info me-2"></i>Thống kê hệ thống
+        </h5>
+        <p class="text-muted mb-0 small">Tổng quan và phân tích dữ liệu</p>
+    </div>
+
+    <!-- Overview Stats -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-6 col-lg-3">
+            <div class="card stat-card border-0 shadow-sm">
+                <div class="card-body p-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted mb-1 small text-uppercase">Tổng lớp học</p>
+                            <h3 class="fw-bold mb-0 text-warning">@ViewBag.TotalClasses</h3>
+                        </div>
+                        <div class="stat-icon bg-warning bg-opacity-10 rounded">
+                            <i class="bi bi-journal-text text-warning"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="card stat-card border-0 shadow-sm">
+                <div class="card-body p-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted mb-1 small text-uppercase">Đang hoạt động</p>
+                            <h3 class="fw-bold mb-0 text-success">@ViewBag.ActiveClasses</h3>
+                        </div>
+                        <div class="stat-icon bg-success bg-opacity-10 rounded">
+                            <i class="bi bi-activity text-success"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="card stat-card border-0 shadow-sm">
+                <div class="card-body p-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted mb-1 small text-uppercase">Đã hoàn thành</p>
+                            <h3 class="fw-bold mb-0 text-info">@ViewBag.CompletedClasses</h3>
+                        </div>
+                        <div class="stat-icon bg-info bg-opacity-10 rounded">
+                            <i class="bi bi-check-circle text-info"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="card stat-card border-0 shadow-sm">
+                <div class="card-body p-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted mb-1 small text-uppercase">Tổng thành viên</p>
+                            <h3 class="fw-bold mb-0 text-primary">@(ViewBag.TotalStudents + ViewBag.TotalTeachers)</h3>
+                            <small class="text-muted">@ViewBag.TotalStudents SV + @ViewBag.TotalTeachers GV</small>
+                        </div>
+                        <div class="stat-icon bg-primary bg-opacity-10 rounded">
+                            <i class="bi bi-people text-primary"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Monthly Stats Chart -->
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header py-3" style="background: linear-gradient(135deg, #FFC107 0%, #FFCA28 100%);">
+                    <h6 class="mb-0 fw-bold text-dark">
+                        <i class="bi bi-bar-chart me-2"></i>Thống kê theo tháng (6 tháng gần nhất)
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <canvas id="monthlyChart" style="max-height: 300px;"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Faculty Stats -->
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header py-3" style="background: linear-gradient(135deg, #FFC107 0%, #FFCA28 100%);">
+                    <h6 class="mb-0 fw-bold text-dark">
+                        <i class="bi bi-pie-chart me-2"></i>Phân bố theo khoa
+                    </h6>
+                </div>
+                <div class="card-body">
+                    @if (ViewBag.FacultyStats != null && ViewBag.FacultyStats.Count > 0)
+                    {
+                        <div class="list-group list-group-flush">
+                            @foreach (var item in ViewBag.FacultyStats)
+                            {
+                                var percentage = ViewBag.TotalClasses > 0 ? (item.Count * 100.0 / ViewBag.TotalClasses) : 0;
+                                <div class="list-group-item px-0 border-0">
+                                    <div class="d-flex justify-content-between align-items-center mb-1">
+                                        <span class="fw-semibold">@item.Faculty</span>
+                                        <span class="badge bg-warning text-dark">@item.Count</span>
+                                    </div>
+                                    <div class="progress" style="height: 8px;">
+                                        <div class="progress-bar bg-warning" role="progressbar" 
+                                             style="width: @(percentage)%" 
+                                             aria-valuenow="@percentage" aria-valuemin="0" aria-valuemax="100">
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="text-muted text-center py-3">Chưa có dữ liệu</p>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Top Classes -->
+    <div class="row g-4 mt-1">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header py-3" style="background: linear-gradient(135deg, #FFC107 0%, #FFCA28 100%);">
+                    <h6 class="mb-0 fw-bold text-dark">
+                        <i class="bi bi-trophy me-2"></i>Top 5 lớp có nhiều học viên nhất
+                    </h6>
+                </div>
+                <div class="card-body">
+                    @if (ViewBag.TopClasses != null && ViewBag.TopClasses.Count > 0)
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead>
+                                    <tr>
+                                        <th width="5%">#</th>
+                                        <th>Tên lớp</th>
+                                        <th width="20%" class="text-center">Số học viên</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @{ int rank = 1; }
+                                    @foreach (var item in ViewBag.TopClasses)
+                                    {
+                                        <tr>
+                                            <td class="text-center">
+                                                @if (rank == 1)
+                                                {
+                                                    <i class="bi bi-trophy-fill text-warning fs-5"></i>
+                                                }
+                                                else if (rank == 2)
+                                                {
+                                                    <i class="bi bi-trophy-fill text-secondary fs-5"></i>
+                                                }
+                                                else if (rank == 3)
+                                                {
+                                                    <i class="bi bi-trophy-fill text-danger fs-5"></i>
+                                                }
+                                                else
+                                                {
+                                                    <span class="fw-bold">@rank</span>
+                                                }
+                                            </td>
+                                            <td class="fw-semibold">@item.ClassName</td>
+                                            <td class="text-center">
+                                                <span class="badge bg-primary">@item.StudentCount học viên</span>
+                                            </td>
+                                        </tr>
+                                        rank++;
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="text-muted text-center py-3">Chưa có dữ liệu</p>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // Monthly Chart
+        const monthlyData = @Html.Raw(Json.Serialize(ViewBag.MonthlyStats ?? new List<object>()));
+        
+        const monthNames = ['Tháng 1', 'Tháng 2', 'Tháng 3', 'Tháng 4', 'Tháng 5', 'Tháng 6', 
+                           'Tháng 7', 'Tháng 8', 'Tháng 9', 'Tháng 10', 'Tháng 11', 'Tháng 12'];
+        
+        const labels = monthlyData.map(item => monthNames[item.month - 1] + ' ' + item.year);
+        const data = monthlyData.map(item => item.count);
+        
+        const ctx = document.getElementById('monthlyChart');
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Số lớp học được tạo',
+                    data: data,
+                    borderColor: '#FFC107',
+                    backgroundColor: 'rgba(255, 193, 7, 0.1)',
+                    borderWidth: 3,
+                    tension: 0.4,
+                    fill: true,
+                    pointRadius: 5,
+                    pointHoverRadius: 7,
+                    pointBackgroundColor: '#FFC107',
+                    pointBorderColor: '#fff',
+                    pointBorderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: {
+                        display: true,
+                        position: 'top',
+                    },
+                    tooltip: {
+                        mode: 'index',
+                        intersect: false,
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            stepSize: 1
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+}

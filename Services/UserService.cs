@@ -19,7 +19,8 @@ namespace Webgiasu.Services
                 return false;
 
             user.RegisteredDate = DateTime.Now;
-            user.IsApproved = user.Role == UserRole.Student;
+            // Auto approve Student and University roles
+            user.IsApproved = user.Role == UserRole.Student || user.Role == UserRole.University;
             _db.Users.Add(user);
             _db.SaveChanges();
             return true;
@@ -79,6 +80,36 @@ namespace Webgiasu.Services
             existing.ExperienceYears = user.ExperienceYears;
             existing.Certificates = user.Certificates;
 
+            _db.SaveChanges();
+            return true;
+        }
+
+        public User? GetUserByUsername(string username)
+        {
+            return _db.Users.FirstOrDefault(u => u.Username == username);
+        }
+
+        public bool CreateUser(User user)
+        {
+            if (_db.Users.Any(u => u.Username == user.Username))
+                return false;
+
+            user.RegisteredDate = DateTime.Now;
+            // Auto approve for roles created by admin/mentormanager
+            if (user.Role == UserRole.MentorManager || user.Role == UserRole.Mentor)
+                user.IsApproved = true;
+
+            _db.Users.Add(user);
+            _db.SaveChanges();
+            return true;
+        }
+
+        public bool DeleteUser(int userId)
+        {
+            var user = _db.Users.Find(userId);
+            if (user == null) return false;
+
+            _db.Users.Remove(user);
             _db.SaveChanges();
             return true;
         }

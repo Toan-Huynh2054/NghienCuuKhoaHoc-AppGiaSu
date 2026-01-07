@@ -9,12 +9,14 @@
   --danger-color: #dc3545;
   --warning-color: #ffc107;
   --info-color: #0dcaf0;
+  --orange-color: #ff6b35;
   --light-color: #f8f9fa;
   --dark-color: #212529;
   --gradient-primary: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   --gradient-success: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
   --gradient-danger: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
   --gradient-warning: linear-gradient(135deg, #ffa751 0%, #ffe259 100%);
+  --gradient-orange: linear-gradient(135deg, #ff6b35 0%, #ff8c42 100%);
   --shadow-sm: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
   --shadow-md: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
   --shadow-lg: 0 1rem 3rem rgba(0, 0, 0, 0.175);
@@ -289,6 +291,29 @@ body {
   background: linear-gradient(135deg, #209cff 0%, #68e0cf 100%);
 }
 
+/* Orange Button */
+.btn-orange {
+  background: linear-gradient(135deg, #ff6b35 0%, #ff8c42 100%);
+  color: white;
+}
+
+.btn-orange:hover {
+  color: white;
+}
+
+/* Outline Orange Button */
+.btn-outline-orange {
+  border: 2px solid #ff6b35;
+  color: #ff6b35;
+  background: transparent;
+}
+
+.btn-outline-orange:hover {
+  background: linear-gradient(135deg, #ff6b35 0%, #ff8c42 100%);
+  color: white;
+  border-color: #ff6b35;
+}
+
 /* Rounded Pills */
 .btn-pill {
   border-radius: 50px;
@@ -386,6 +411,22 @@ body {
 .table .badge {
   padding: 0.35rem 0.75rem;
   font-size: 0.75rem;
+}
+
+/* Orange Badge */
+.badge.bg-orange,
+.bg-orange {
+  background: linear-gradient(135deg, #ff6b35 0%, #ff8c42 100%) !important;
+  color: white !important;
+}
+
+.text-orange {
+  color: #ff6b35 !important;
+}
+
+/* Border Orange */
+.border-orange {
+  border-color: #ff6b35 !important;
 }
 
 /* ===========================

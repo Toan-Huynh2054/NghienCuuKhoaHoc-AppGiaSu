@@ -13,9 +13,28 @@
         <p class="text-muted">Tổng quan và thống kê hệ thống</p>
     </div>
     <div class="col-auto">
-        <button class="btn btn-outline-primary" onclick="refreshDashboard()">
-            <i class="bi bi-arrow-clockwise"></i> Làm mới
-        </button>
+        <div class="d-flex align-items-center gap-2">
+            <button class="btn btn-outline-primary" onclick="refreshDashboard()">
+                <i class="bi bi-arrow-clockwise"></i> Làm mới
+            </button>
+            <div class="card border-0 shadow-sm" style="background: linear-gradient(135deg, #DC143C 0%, #FF1744 100%);">
+                <div class="card-body py-2 px-3">
+                    <div class="d-flex align-items-center text-white">
+                        <i class="bi bi-calendar3 me-2" style="font-size: 1.2rem;"></i>
+                        <div>
+                            <div class="small">
+                                <i class="bi bi-calendar-event"></i>
+                                <span id="currentDate">@DateTime.Now.ToString("dddd, dd MMMM yyyy", new System.Globalization.CultureInfo("vi-VN"))</span>
+                            </div>
+                            <div class="fw-bold" style="font-size: 1.1rem;">
+                                <i class="bi bi-clock"></i>
+                                <span id="currentTime">@DateTime.Now.ToString("HH:mm:ss")</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 </div>
 
@@ -64,7 +83,7 @@
             <div class="card-body">
                 <div class="d-flex justify-content-between align-items-start">
                     <div>
-                        <p class="text-muted mb-2 small">TỔNG GIA SƯ</p>
+                        <p class="text-muted mb-2 small">TỔNG GIÁO VIÊN</p>
                         <h3 class="fw-bold mb-0 text-info">@Model.TotalTutors</h3>
                         <p class="text-muted small mb-0 mt-2">
                             <i class="bi bi-dash text-muted"></i> Không đổi
@@ -83,7 +102,7 @@
             <div class="card-body">
                 <div class="d-flex justify-content-between align-items-start">
                     <div>
-                        <p class="text-muted mb-2 small">TỔNG HỌC SINH</p>
+                        <p class="text-muted mb-2 small">TỔNG HỌC VIÊN</p>
                         <h3 class="fw-bold mb-0 text-primary">@Model.TotalStudents</h3>
                         <p class="text-muted small mb-0 mt-2">
                             <i class="bi bi-arrow-up text-success"></i> +15.3% so với tháng trước
@@ -144,7 +163,7 @@
                 <a asp-action="PendingTutors" class="text-decoration-none">
                     <div class="alert alert-danger d-flex justify-content-between align-items-center mb-3">
                         <div>
-                            <h6 class="mb-0"><i class="bi bi-person-check"></i> Chờ duyệt gia sư</h6>
+                            <h6 class="mb-0"><i class="bi bi-person-check"></i> Chờ duyệt giáo viên</h6>
                             <small>Cần phê duyệt ngay</small>
                         </div>
                         <h3 class="mb-0">@Model.PendingTutorApprovals</h3>
@@ -266,7 +285,7 @@
         <div class="card border-0 shadow-sm h-100">
             <div class="card-header py-3" style="background: linear-gradient(135deg, #DC143C 0%, #FF1744 100%);">
                 <h5 class="mb-1 fw-bold text-white">
-                    <i class="bi bi-star me-2"></i>Tỉ lệ Gia sư theo Rating
+                    <i class="bi bi-star me-2"></i>Tỉ lệ Giáo viên theo Rating
                 </h5>
                 <p class="text-white-50 small mb-0">Phân bố theo mức đánh giá</p>
             </div>
@@ -335,11 +354,32 @@
 </div>
 
 @section Scripts {
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-    <script>
-        // Chart configuration
-        Chart.defaults.font.family = "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif";
-        Chart.defaults.color = '#6c757d';
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+    // Update time every second
+    function updateDateTime() {
+        const now = new Date();
+            
+        // Format time (HH:mm:ss)
+        const hours = String(now.getHours()).padStart(2, '0');
+        const minutes = String(now.getMinutes()).padStart(2, '0');
+        const seconds = String(now.getSeconds()).padStart(2, '0');
+        const timeString = `${hours}:${minutes}:${seconds}`;
+            
+        // Update time
+        const timeElement = document.getElementById('currentTime');
+        if (timeElement) {
+            timeElement.textContent = timeString;
+        }
+    }
+
+    // Update time immediately and then every second
+    updateDateTime();
+    setInterval(updateDateTime, 1000);
+
+    // Chart configuration
+    Chart.defaults.font.family = "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif";
+    Chart.defaults.color = '#6c757d';
 
         // Revenue Chart Data
         const revenueData = {

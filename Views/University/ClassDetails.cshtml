@@ -1,0 +1,336 @@
+﻿@model Webgiasu.Models.UniversityClass
+@{
+    ViewData["Title"] = "Chi tiết lớp học";
+    Layout = "_UniversityLayout";
+}
+
+<div class="page-header mb-4">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <h2 class="fw-bold">
+                <i class="bi bi-journal-text text-warning"></i> @Model.ClassName
+            </h2>
+            <p class="text-muted">@Model.Faculty - @Model.Major</p>
+        </div>
+        <a asp-action="MyClasses" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i> Quay lại
+        </a>
+    </div>
+</div>
+
+<!-- Class Info -->
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm text-center">
+            <div class="card-body">
+                <i class="bi bi-people text-primary" style="font-size: 2.5rem;"></i>
+                <h3 class="mt-2 mb-0">@(Model.Members?.Count(m => m.Role == Webgiasu.Models.ClassMemberRole.Student) ?? 0)</h3>
+                <small class="text-muted">Học viên</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm text-center">
+            <div class="card-body">
+                <i class="bi bi-person-badge text-success" style="font-size: 2.5rem;"></i>
+                <h3 class="mt-2 mb-0">@(Model.Members?.Count(m => m.Role == Webgiasu.Models.ClassMemberRole.Teacher) ?? 0)</h3>
+                <small class="text-muted">Giáo viên</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm text-center">
+            <div class="card-body">
+                @if (Model.Status == Webgiasu.Models.ClassStatus.Active)
+                {
+                    <i class="bi bi-check-circle text-success" style="font-size: 2.5rem;"></i>
+                    <h5 class="mt-2 mb-0 text-success">Đang hoạt động</h5>
+                }
+                else if (Model.Status == Webgiasu.Models.ClassStatus.Completed)
+                {
+                    <i class="bi bi-check-circle text-secondary" style="font-size: 2.5rem;"></i>
+                    <h5 class="mt-2 mb-0 text-secondary">Đã hoàn thành</h5>
+                }
+                else
+                {
+                    <i class="bi bi-x-circle text-danger" style="font-size: 2.5rem;"></i>
+                    <h5 class="mt-2 mb-0 text-danger">Đã hủy</h5>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Tabs -->
+<ul class="nav nav-tabs mb-4" id="myTab" role="tablist">
+    <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="members-tab" data-bs-toggle="tab" data-bs-target="#members" type="button">
+            <i class="bi bi-people me-1"></i> Thành viên
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="info-tab" data-bs-toggle="tab" data-bs-target="#info" type="button">
+            <i class="bi bi-info-circle me-1"></i> Thông tin
+        </button>
+    </li>
+</ul>
+
+<div class="tab-content" id="myTabContent">
+    <!-- Members Tab -->
+    <div class="tab-pane fade show active" id="members" role="tabpanel">
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header py-3" style="background: linear-gradient(135deg, #FFC107 0%, #FFD54F 100%);">
+                <h5 class="mb-0 text-dark">
+                    <i class="bi bi-person-plus me-2"></i>Thêm thành viên
+                </h5>
+            </div>
+            <div class="card-body">
+                <form id="addMemberForm">
+                    <div class="row g-3">
+                        <div class="col-md-5">
+                            <input type="text" id="memberUsername" class="form-control" placeholder="Tên đăng nhập">
+                        </div>
+                        <div class="col-md-4">
+                            <select id="memberRole" class="form-select">
+                                <option value="Student">Học viên</option>
+                                <option value="Teacher">Giáo viên</option>
+                                <option value="Mentor">Mentor</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <button type="button" onclick="addMember()" class="btn btn-warning w-100">
+                                <i class="bi bi-plus-circle me-1"></i> Thêm
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Students List -->
+        <div class="card border-0 shadow-sm mb-3">
+            <div class="card-header bg-primary text-white">
+                <h6 class="mb-0"><i class="bi bi-people me-2"></i>Học viên</h6>
+            </div>
+            <div class="card-body">
+                @if (Model.Members?.Any(m => m.Role == Webgiasu.Models.ClassMemberRole.Student) == true)
+                {
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Họ tên</th>
+                                    <th>Email</th>
+                                    <th>Ngày tham gia</th>
+                                    <th>Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var member in Model.Members.Where(m => m.Role == Webgiasu.Models.ClassMemberRole.Student))
+                                {
+                                    <tr>
+                                        <td>@member.User?.FullName</td>
+                                        <td>@member.User?.Email</td>
+                                        <td>@member.JoinedDate.ToString("dd/MM/yyyy")</td>
+                                        <td>
+                                            <button onclick="removeMember(@member.Id)" class="btn btn-sm btn-outline-danger">
+                                                <i class="bi bi-trash"></i> Xóa
+                                            </button>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <p class="text-muted text-center py-3 mb-0">Chưa có học viên nào</p>
+                }
+            </div>
+        </div>
+
+        <!-- Teachers List -->
+        <div class="card border-0 shadow-sm mb-3">
+            <div class="card-header bg-success text-white">
+                <h6 class="mb-0"><i class="bi bi-person-badge me-2"></i>Giáo viên</h6>
+            </div>
+            <div class="card-body">
+                @if (Model.Members?.Any(m => m.Role == Webgiasu.Models.ClassMemberRole.Teacher) == true)
+                {
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Họ tên</th>
+                                    <th>Email</th>
+                                    <th>Ngày tham gia</th>
+                                    <th>Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var member in Model.Members.Where(m => m.Role == Webgiasu.Models.ClassMemberRole.Teacher))
+                                {
+                                    <tr>
+                                        <td>@member.User?.FullName</td>
+                                        <td>@member.User?.Email</td>
+                                        <td>@member.JoinedDate.ToString("dd/MM/yyyy")</td>
+                                        <td>
+                                            <button onclick="removeMember(@member.Id)" class="btn btn-sm btn-outline-danger">
+                                                <i class="bi bi-trash"></i> Xóa
+                                            </button>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <p class="text-muted text-center py-3 mb-0">Chưa có giáo viên nào</p>
+                }
+            </div>
+        </div>
+
+        <!-- Mentors List -->
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-warning text-dark">
+                <h6 class="mb-0"><i class="bi bi-award me-2"></i>Mentor</h6>
+            </div>
+            <div class="card-body">
+                @if (Model.Members?.Any(m => m.Role == Webgiasu.Models.ClassMemberRole.Mentor) == true)
+                {
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Họ tên</th>
+                                    <th>Email</th>
+                                    <th>Ngày tham gia</th>
+                                    <th>Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var member in Model.Members.Where(m => m.Role == Webgiasu.Models.ClassMemberRole.Mentor))
+                                {
+                                    <tr>
+                                        <td>@member.User?.FullName</td>
+                                        <td>@member.User?.Email</td>
+                                        <td>@member.JoinedDate.ToString("dd/MM/yyyy")</td>
+                                        <td>
+                                            <button onclick="removeMember(@member.Id)" class="btn btn-sm btn-outline-danger">
+                                                <i class="bi bi-trash"></i> Xóa
+                                            </button>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <p class="text-muted text-center py-3 mb-0">Chưa có mentor nào</p>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- Info Tab -->
+    <div class="tab-pane fade" id="info" role="tabpanel">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h5 class="mb-3">Thông tin lớp học</h5>
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong>Tên lớp:</strong> @Model.ClassName</p>
+                        <p><strong>Khoa:</strong> @Model.Faculty</p>
+                        <p><strong>Ngành:</strong> @Model.Major</p>
+                        <p><strong>Môn học:</strong> @Model.SubjectName</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Ngày tạo:</strong> @Model.CreatedDate.ToString("dd/MM/yyyy")</p>
+                        @if (Model.StartDate != null)
+                        {
+                            <p><strong>Ngày bắt đầu:</strong> @Model.StartDate?.ToString("dd/MM/yyyy")</p>
+                        }
+                        @if (Model.EndDate != null)
+                        {
+                            <p><strong>Ngày kết thúc:</strong> @Model.EndDate?.ToString("dd/MM/yyyy")</p>
+                        }
+                        <p><strong>Số học viên tối đa:</strong> @Model.MaxStudents</p>
+                    </div>
+                </div>
+                @if (!string.IsNullOrEmpty(Model.Description))
+                {
+                    <hr />
+                    <h6>Mô tả:</h6>
+                    <p class="text-muted">@Model.Description</p>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const classId = @Model.Id;
+
+        function addMember() {
+            const username = document.getElementById('memberUsername').value.trim();
+            const role = document.getElementById('memberRole').value;
+
+            if (!username) {
+                alert('Vui lòng nhập tên đăng nhập!');
+                return;
+            }
+
+            fetch('/University/AddMember', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: `classId=${classId}&username=${encodeURIComponent(username)}&role=${role}`
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    alert(data.message);
+                    location.reload();
+                } else {
+                    alert(data.message);
+                }
+            })
+            .catch(err => {
+                console.error(err);
+                alert('Đã xảy ra lỗi!');
+            });
+        }
+
+        function removeMember(memberId) {
+            if (!confirm('Bạn có chắc muốn xóa thành viên này?')) return;
+
+            fetch('/University/RemoveMember', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: `memberId=${memberId}`
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    alert(data.message);
+                    location.reload();
+                } else {
+                    alert(data.message);
+                }
+            })
+            .catch(err => {
+                console.error(err);
+                alert('Đã xảy ra lỗi!');
+            });
+        }
+    </script>
+}

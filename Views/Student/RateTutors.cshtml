@@ -1,7 +1,7 @@
 ﻿@model List<Webgiasu.Models.Problem>
 @using Webgiasu.Models
 @{
-    ViewData["Title"] = "Đánh giá gia sư";
+    ViewData["Title"] = "Đánh giá giáo viên";
     Layout = "_StudentLayout";
     var tutors = ViewBag.Tutors as List<User>;
 }
@@ -10,9 +10,9 @@
     <div class="page-header d-flex flex-wrap justify-content-between align-items-center">
         <div>
             <h5 class="fw-bold mb-1 text-dark">
-                <i class="bi bi-star text-warning me-2"></i>Đánh giá gia sư
+                <i class="bi bi-star text-warning me-2"></i>Đánh giá giáo viên
             </h5>
-            <p class="text-muted mb-0 small">Đánh giá chất lượng giảng dạy của gia sư</p>
+            <p class="text-muted mb-0 small">Đánh giá chất lượng giảng dạy của giáo viên</p>
         </div>
     </div>
 
@@ -40,7 +40,7 @@
                                          class="rounded-circle me-3" width="50" height="50" alt="@tutor.FullName">
                                     <div>
                                         <h6 class="mb-0 fw-bold">@tutor.FullName</h6>
-                                        <small class="text-muted">Gia sư</small>
+                                        <small class="text-muted">Giáo viên</small>
                                     </div>
                                 </div>
                             }
@@ -72,7 +72,7 @@
                         <div class="card-body text-center py-5">
                             <i class="bi bi-star display-1 text-secondary d-block mb-3" aria-hidden="true"></i>
                             <h4 class="mt-3 text-muted">Chưa có bài toán nào để đánh giá</h4>
-                            <p class="text-muted mb-3">Bài toán hoàn thành sẽ xuất hiện ở đây để bạn đánh giá gia sư</p>
+                            <p class="text-muted mb-3">Bài toán hoàn thành sẽ xuất hiện ở đây để bạn đánh giá giáo viên</p>
                             <a asp-action="MyProblems" class="btn btn-primary mt-2" role="button" aria-label="Xem bài toán của tôi">
                                 <i class="bi bi-journal-text me-1"></i> Xem bài toán của tôi
                             </a>
@@ -90,9 +90,9 @@
                     <h6 class="fw-bold mb-3"><i class="bi bi-info-circle text-primary"></i> Lưu ý khi đánh giá</h6>
                     <ul class="mb-0">
                         <li class="mb-2">Đánh giá trung thực để giúp cải thiện chất lượng dịch vụ</li>
-                        <li class="mb-2">Đánh giá sẽ giúp các học sinh khác có cái nhìn về gia sư</li>
+                        <li class="mb-2">Đánh giá sẽ giúp các học viên khác có cái nhìn về giáo viên</li>
                         <li class="mb-2">Bạn chỉ có thể đánh giá một lần cho mỗi bài toán</li>
-                        <li>Đánh giá tốt sẽ khuyến khích gia sư cải thiện chất lượng giảng dạy</li>
+                        <li>Đánh giá tốt sẽ khuyến khích giáo viên cải thiện chất lượng giảng dạy</li>
                     </ul>
                 </div>
             </div>

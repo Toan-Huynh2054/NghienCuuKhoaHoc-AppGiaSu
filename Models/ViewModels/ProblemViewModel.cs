@@ -14,6 +14,10 @@ namespace Webgiasu.Models.ViewModels
 
         [Required(ErrorMessage = "Vui lòng chọn môn học")]
         public ProblemType Type { get; set; }
+        
+        // Subject Name for detailed specification
+        [MaxLength(200)]
+        public string? SubjectName { get; set; }
 
         [Required(ErrorMessage = "Vui lòng chọn độ khó")]
         public DifficultyLevel Difficulty { get; set; }
