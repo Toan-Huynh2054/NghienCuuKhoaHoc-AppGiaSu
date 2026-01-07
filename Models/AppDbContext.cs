@@ -29,6 +29,12 @@ namespace Webgiasu.Models
 
         public DbSet<GroupPayment> GroupPayments { get; set; }
 
+        // University tables
+        public DbSet<UniversityClass> UniversityClasses { get; set; }
+        public DbSet<ClassMember> ClassMembers { get; set; }
+        public DbSet<ClassAssignment> ClassAssignments { get; set; }
+        public DbSet<AssignmentSubmission> AssignmentSubmissions { get; set; }
+
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -188,6 +194,62 @@ namespace Webgiasu.Models
 
             modelBuilder.Entity<ProblemGroupInvite>()
                 .HasIndex(pgi => new { pgi.GroupId, pgi.InvitedUserId });
+
+            // ===== UNIVERSITY CLASS RELATIONSHIPS =====
+            
+            // UniversityClass → University (User)
+            modelBuilder.Entity<UniversityClass>()
+                .HasOne(uc => uc.University)
+                .WithMany()
+                .HasForeignKey(uc => uc.UniversityId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // ClassMember → UniversityClass
+            modelBuilder.Entity<ClassMember>()
+                .HasOne(cm => cm.Class)
+                .WithMany(uc => uc.Members)
+                .HasForeignKey(cm => cm.ClassId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            // ClassMember → User
+            modelBuilder.Entity<ClassMember>()
+                .HasOne(cm => cm.User)
+                .WithMany()
+                .HasForeignKey(cm => cm.UserId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // ClassAssignment → UniversityClass
+            modelBuilder.Entity<ClassAssignment>()
+                .HasOne(ca => ca.Class)
+                .WithMany(uc => uc.Assignments)
+                .HasForeignKey(ca => ca.ClassId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            // AssignmentSubmission → ClassAssignment
+            modelBuilder.Entity<AssignmentSubmission>()
+                .HasOne(asub => asub.Assignment)
+                .WithMany(ca => ca.Submissions)
+                .HasForeignKey(asub => asub.AssignmentId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            // AssignmentSubmission → Student (User)
+            modelBuilder.Entity<AssignmentSubmission>()
+                .HasOne(asub => asub.Student)
+                .WithMany()
+                .HasForeignKey(asub => asub.StudentId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // Indexes for University tables
+            modelBuilder.Entity<UniversityClass>()
+                .HasIndex(uc => uc.UniversityId);
+
+            modelBuilder.Entity<ClassMember>()
+                .HasIndex(cm => new { cm.ClassId, cm.UserId })
+                .IsUnique();
+
+            modelBuilder.Entity<AssignmentSubmission>()
+                .HasIndex(asub => new { asub.AssignmentId, asub.StudentId })
+                .IsUnique();
         
 
 

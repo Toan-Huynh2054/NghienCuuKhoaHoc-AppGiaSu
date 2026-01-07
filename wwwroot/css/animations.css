@@ -1,6 +1,6 @@
-/* ===========================
+﻿/* ===========================
    GLOBAL ANIMATIONS CSS
-   Hi?u ?ng cho to�n b? website
+   Hi?u ?ng cho toàn b? website
    =========================== */
 
 /* ===========================
@@ -345,6 +345,18 @@
         0 0 20px rgba(13, 202, 240, 0.4),
         0 0 40px rgba(13, 202, 240, 0.3),
         0 0 60px rgba(13, 202, 240, 0.2);
+}
+
+/* Hover Glow - Orange */
+.hover-glow-orange {
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.hover-glow-orange:hover {
+    box-shadow: 
+        0 0 20px rgba(255, 107, 53, 0.4),
+        0 0 40px rgba(255, 107, 53, 0.3),
+        0 0 60px rgba(255, 107, 53, 0.2);
 }
 
 /* ===========================

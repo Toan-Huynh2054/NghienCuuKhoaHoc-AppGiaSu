@@ -35,7 +35,7 @@ namespace Webgiasu.Controllers
                 {
                     if (user.Role == UserRole.Tutor && !user.IsApproved)
                     {
-                        TempData["Error"] = "Tài khoản gia sư của bạn chưa được duyệt. Vui lòng chờ admin phê duyệt.";
+                        TempData["Error"] = "Tài khoản giáo viên của bạn chưa được duyệt. Vui lòng chờ admin phê duyệt.";
                         return View(model);
                     }
 
@@ -50,6 +50,9 @@ namespace Webgiasu.Controllers
                         UserRole.Student => RedirectToAction("Dashboard", "Student"),
                         UserRole.Tutor => RedirectToAction("Dashboard", "Tutor"),
                         UserRole.Admin => RedirectToAction("Dashboard", "Admin"),
+                        UserRole.University => RedirectToAction("Dashboard", "University"),
+                        UserRole.MentorManager => RedirectToAction("Dashboard", "MentorManager"),
+                        UserRole.Mentor => RedirectToAction("Dashboard", "Mentor"),
                         _ => RedirectToAction("Index", "Home")
                     };
                 }
@@ -90,14 +93,22 @@ namespace Webgiasu.Controllers
                     FullName = model.FullName,
                     Email = model.Email,
                     PhoneNumber = model.PhoneNumber,
-                    Role = model.Role
+                    Role = model.Role,
+                    EducationLevel = model.EducationLevel,
+                    Grade = model.Grade,
+                    Faculty = model.Faculty,
+                    Major = model.Major
                 };
 
                 if (_userService.Register(user))
                 {
                     if (model.Role == UserRole.Tutor)
                     {
-                        TempData["Success"] = "Đăng ký thành công! Vui lòng chờ admin duyệt tài khoản gia sư của bạn.";
+                        TempData["Success"] = "Đăng ký thành công! Vui lòng chờ admin duyệt tài khoản giáo viên của bạn.";
+                    }
+                    else if (model.Role == UserRole.University)
+                    {
+                        TempData["Success"] = "Đăng ký thành công! Tài khoản nhà trường đã được kích hoạt. Bạn có thể đăng nhập ngay.";
                     }
                     else
                     {

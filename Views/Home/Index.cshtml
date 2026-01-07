@@ -3,14 +3,15 @@
 }
 
 <link rel="stylesheet" href="~/css/home.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
 
 <div class="row mt-5 mb-5 fade-in">
     <div class="col-lg-8 mx-auto text-center">
         <h1 class="display-3 fw-bold mb-4" style="color: #000">
-            <i class="bi bi-mortarboard-fill icon-bounce"></i> Hệ thống Gia sư Online
+            <i class="bi bi-mortarboard-fill icon-bounce"></i> Learn With Mentor
         </h1>
         <p class="lead mb-5 text-muted">
-            Nền tảng kết nối học sinh và gia sư - Giải đáp bài tập nhanh chóng, chất lượng cao
+            Nền tảng kết nối học viên và giáo viên - Giải đáp bài tập nhanh chóng, chất lượng cao
         </p>
         <div class="d-flex justify-content-center gap-3 flex-wrap">
             <div class="badge bg-primary badge-pill px-4 py-2">
@@ -29,109 +30,447 @@
     </div>
 </div>
 
-<div class="row g-4 mt-4 mb-5">
-    <div class="col-md-4">
-        <div class="card h-100 hover-card shadow-soft border-0">
-            <div class="card-body text-center p-5">
-                <div class="mb-4">
-                    <div class="rounded-circle d-inline-flex align-items-center justify-content-center bg-primary bg-gradient text-white" style="width: 100px; height: 100px;">
-                        <i class="bi bi-person-circle" style="font-size: 3.5rem;"></i>
+<!-- Role Cards Carousel -->
+<div class="role-carousel-container mb-5">
+    <div class="swiper roleSwiper">
+        <div class="swiper-wrapper">
+            <!-- University Card -->
+            <div class="swiper-slide" data-role="university">
+                <div class="card h-100 role-card shadow-lg border-0">
+                    <div class="card-body text-center p-4">
+                        <div class="mb-4">
+                            <div class="role-icon bg-warning bg-gradient text-white">
+                                <i class="bi bi-building"></i>
+                            </div>
+                        </div>
+                        <h3 class="card-title mb-3 fw-bold">Nhà trường</h3>
+                        <p class="card-text text-muted mb-4">
+                            Quản lý lớp học, giáo viên và học viên đại học
+                        </p>
+                        <div class="list-group list-group-flush mb-4 text-start">
+                            <div class="list-group-item border-0 ps-0">
+                                <i class="bi bi-check-circle-fill text-success me-2"></i> Tạo lớp học
+                            </div>
+                            <div class="list-group-item border-0 ps-0">
+                                <i class="bi bi-check-circle-fill text-success me-2"></i> Quản lý thành viên
+                            </div>
+                            <div class="list-group-item border-0 ps-0">
+                                <i class="bi bi-check-circle-fill text-success me-2"></i> Theo dõi tiến độ
+                            </div>
+                        </div>
+                        <div class="d-grid gap-2">
+                            <a asp-controller="Account" asp-action="Login" asp-route-role="University" class="btn btn-warning btn-lg text-white">
+                                <i class="bi bi-box-arrow-in-right me-1"></i> Đăng nhập
+                            </a>
+                            <a asp-controller="Account" asp-action="Register" asp-route-role="University" class="btn btn-outline-warning">
+                                <i class="bi bi-person-plus me-1"></i> Đăng ký
+                            </a>
+                        </div>
                     </div>
-                </div>
-                <h3 class="card-title mb-3 fw-bold">Học sinh</h3>
-                <p class="card-text text-muted mb-4">
-                    Đăng bài toán, nhận lời giải chi tiết từ các gia sư giỏi
-                </p>
-                <div class="list-group list-group-flush mb-4 text-start">
-                    <div class="list-group-item border-0 ps-0">
-                        <i class="bi bi-check-circle-fill text-success me-2"></i> Đăng bài dễ dàng
-                    </div>
-                    <div class="list-group-item border-0 ps-0">
-                        <i class="bi bi-check-circle-fill text-success me-2"></i> Lời giải chi tiết
-                    </div>
-                    <div class="list-group-item border-0 ps-0">
-                        <i class="bi bi-check-circle-fill text-success me-2"></i> Giá cả hợp lý
-                    </div>
-                </div>
-                <div class="d-grid gap-2">
-                    <a asp-controller="Account" asp-action="Login" asp-route-role="Student" class="btn btn-primary btn-lg btn-pill">
-                        <i class="bi bi-box-arrow-in-right me-1"></i> Đăng nhập
-                    </a>
-                    <a asp-controller="Account" asp-action="Register" asp-route-role="Student" class="btn btn-outline-primary btn-pill">
-                        <i class="bi bi-person-plus me-1"></i> Đăng ký
-                    </a>
                 </div>
             </div>
-        </div>
-    </div>
 
-    <div class="col-md-4">
-        <div class="card h-100 hover-card shadow-soft border-0">
-            <div class="card-body text-center p-5">
-                <div class="mb-4">
-                    <div class="rounded-circle d-inline-flex align-items-center justify-content-center bg-success bg-gradient text-white" style="width: 100px; height: 100px;">
-                        <i class="bi bi-mortarboard" style="font-size: 3.5rem;"></i>
+            <!-- Student Card -->
+            <div class="swiper-slide" data-role="student">
+                <div class="card h-100 role-card shadow-lg border-0">
+                    <div class="card-body text-center p-4">
+                        <div class="mb-4">
+                            <div class="role-icon bg-primary bg-gradient text-white">
+                                <i class="bi bi-person-circle"></i>
+                            </div>
+                        </div>
+                        <h3 class="card-title mb-3 fw-bold">Học viên</h3>
+                        <p class="card-text text-muted mb-4">
+                            Đăng bài toán, nhận lời giải chi tiết từ các giáo viên giỏi
+                        </p>
+                        <div class="list-group list-group-flush mb-4 text-start">
+                            <div class="list-group-item border-0 ps-0">
+                                <i class="bi bi-check-circle-fill text-success me-2"></i> Đăng bài dễ dàng
+                            </div>
+                            <div class="list-group-item border-0 ps-0">
+                                <i class="bi bi-check-circle-fill text-success me-2"></i> Lời giải chi tiết
+                            </div>
+                            <div class="list-group-item border-0 ps-0">
+                                <i class="bi bi-check-circle-fill text-success me-2"></i> Giá cả hợp lý
+                            </div>
+                        </div>
+                        <div class="d-grid gap-2">
+                            <a asp-controller="Account" asp-action="Login" asp-route-role="Student" class="btn btn-primary btn-lg">
+                                <i class="bi bi-box-arrow-in-right me-1"></i> Đăng nhập
+                            </a>
+                            <a asp-controller="Account" asp-action="Register" asp-route-role="Student" class="btn btn-outline-primary">
+                                <i class="bi bi-person-plus me-1"></i> Đăng ký
+                            </a>
+                        </div>
                     </div>
-                </div>
-                <h3 class="card-title mb-3 fw-bold">Gia sư</h3>
-                <p class="card-text text-muted mb-4">
-                    Giải bài toán, kiếm thu nhập từ kiến thức của bạn
-                </p>
-                <div class="list-group list-group-flush mb-4 text-start">
-                    <div class="list-group-item border-0 ps-0">
-                        <i class="bi bi-check-circle-fill text-success me-2"></i> Làm việc linh hoạt
-                    </div>
-                    <div class="list-group-item border-0 ps-0">
-                        <i class="bi bi-check-circle-fill text-success me-2"></i> Thu nhập hấp dẫn
-                    </div>
-                    <div class="list-group-item border-0 ps-0">
-                        <i class="bi bi-check-circle-fill text-success me-2"></i> Phát triển kỹ năng
-                    </div>
-                </div>
-                <div class="d-grid gap-2">
-                    <a asp-controller="Account" asp-action="Login" asp-route-role="Tutor" class="btn btn-success btn-lg btn-pill">
-                        <i class="bi bi-box-arrow-in-right me-1"></i> Đăng nhập
-                    </a>
-                    <a asp-controller="Account" asp-action="Register" asp-route-role="Tutor" class="btn btn-outline-success btn-pill">
-                        <i class="bi bi-person-plus me-1"></i> Đăng ký
-                    </a>
                 </div>
             </div>
-        </div>
-    </div>
 
-    <div class="col-md-4">
-        <div class="card h-100 hover-card shadow-soft border-0">
-            <div class="card-body text-center p-5">
-                <div class="mb-4">
-                    <div class="rounded-circle d-inline-flex align-items-center justify-content-center bg-danger bg-gradient text-white" style="width: 100px; height: 100px;">
-                        <i class="bi bi-shield-check" style="font-size: 3.5rem;"></i>
+            <!-- Tutor Card -->
+            <div class="swiper-slide" data-role="tutor">
+                <div class="card h-100 role-card shadow-lg border-0">
+                    <div class="card-body text-center p-4">
+                        <div class="mb-4">
+                            <div class="role-icon bg-success bg-gradient text-white">
+                                <i class="bi bi-mortarboard"></i>
+                            </div>
+                        </div>
+                        <h3 class="card-title mb-3 fw-bold">Giáo viên</h3>
+                        <p class="card-text text-muted mb-4">
+                            Giải bài toán, kiếm thu nhập từ kiến thức của bạn
+                        </p>
+                        <div class="list-group list-group-flush mb-4 text-start">
+                            <div class="list-group-item border-0 ps-0">
+                                <i class="bi bi-check-circle-fill text-success me-2"></i> Làm việc linh hoạt
+                            </div>
+                            <div class="list-group-item border-0 ps-0">
+                                <i class="bi bi-check-circle-fill text-success me-2"></i> Thu nhập hấp dẫn
+                            </div>
+                            <div class="list-group-item border-0 ps-0">
+                                <i class="bi bi-check-circle-fill text-success me-2"></i> Phát triển kỹ năng
+                            </div>
+                        </div>
+                        <div class="d-grid gap-2">
+                            <a asp-controller="Account" asp-action="Login" asp-route-role="Tutor" class="btn btn-success btn-lg">
+                                <i class="bi bi-box-arrow-in-right me-1"></i> Đăng nhập
+                            </a>
+                            <a asp-controller="Account" asp-action="Register" asp-route-role="Tutor" class="btn btn-outline-success">
+                                <i class="bi bi-person-plus me-1"></i> Đăng ký
+                            </a>
+                        </div>
                     </div>
                 </div>
-                <h3 class="card-title mb-3 fw-bold">Quản trị</h3>
-                <p class="card-text text-muted mb-4">
-                    Quản lý hệ thống, duyệt gia sư, theo dõi hoạt động
-                </p>
-                <div class="list-group list-group-flush mb-4 text-start">
-                    <div class="list-group-item border-0 ps-0">
-                        <i class="bi bi-check-circle-fill text-success me-2"></i> Quản lý toàn diện
-                    </div>
-                    <div class="list-group-item border-0 ps-0">
-                        <i class="bi bi-check-circle-fill text-success me-2"></i> Thống kê chi tiết
-                    </div>
-                    <div class="list-group-item border-0 ps-0">
-                        <i class="bi bi-check-circle-fill text-success me-2"></i> Kiểm soát chất lượng
+            </div>
+
+            <!-- Admin Card -->
+            <div class="swiper-slide" data-role="admin">
+                <div class="card h-100 role-card shadow-lg border-0">
+                    <div class="card-body text-center p-4">
+                        <div class="mb-4">
+                            <div class="role-icon bg-danger bg-gradient text-white">
+                                <i class="bi bi-shield-check"></i>
+                            </div>
+                        </div>
+                        <h3 class="card-title mb-3 fw-bold">Quản trị</h3>
+                        <p class="card-text text-muted mb-4">
+                            Quản lý hệ thống, duyệt gia sư, theo dõi hoạt động
+                        </p>
+                        <div class="list-group list-group-flush mb-4 text-start">
+                            <div class="list-group-item border-0 ps-0">
+                                <i class="bi bi-check-circle-fill text-success me-2"></i> Quản lý toàn diện
+                            </div>
+                            <div class="list-group-item border-0 ps-0">
+                                <i class="bi bi-check-circle-fill text-success me-2"></i> Thống kê chi tiết
+                            </div>
+                            <div class="list-group-item border-0 ps-0">
+                                <i class="bi bi-check-circle-fill text-success me-2"></i> Kiểm soát chất lượng
+                            </div>
+                        </div>
+                        <div class="d-grid gap-2">
+                            <a asp-controller="Account" asp-action="Login" asp-route-role="Admin" class="btn btn-danger btn-lg">
+                                <i class="bi bi-box-arrow-in-right me-1"></i> Đăng nhập
+                            </a>
+                        </div>
                     </div>
                 </div>
-                <div class="d-grid gap-2">
-                    <a asp-controller="Account" asp-action="Login" asp-route-role="Admin" class="btn btn-danger btn-lg btn-pill">
-                        <i class="bi bi-box-arrow-in-right me-1"></i> Đăng nhập
-                    </a>
+            </div>
+
+            <!-- MentorManager Card -->
+            <div class="swiper-slide" data-role="mentormanager">
+                <div class="card h-100 role-card shadow-lg border-0">
+                    <div class="card-body text-center p-4">
+                        <div class="mb-4">
+                            <div class="role-icon" style="background: linear-gradient(135deg, #9333EA 0%, #A855F7 100%);">
+                                <i class="bi bi-award-fill text-white"></i>
+                            </div>
+                        </div>
+                        <h3 class="card-title mb-3 fw-bold">Quản lý Mentor</h3>
+                        <p class="card-text text-muted mb-4">
+                            Quản lý mentor, tham gia lớp học đại học
+                        </p>
+                        <div class="list-group list-group-flush mb-4 text-start">
+                            <div class="list-group-item border-0 ps-0">
+                                <i class="bi bi-check-circle-fill text-success me-2"></i> Tạo tài khoản Mentor
+                            </div>
+                            <div class="list-group-item border-0 ps-0">
+                                <i class="bi bi-check-circle-fill text-success me-2"></i> Quản lý Mentor
+                            </div>
+                            <div class="list-group-item border-0 ps-0">
+                                <i class="bi bi-check-circle-fill text-success me-2"></i> Tham gia lớp học
+                            </div>
+                        </div>
+                        <div class="d-grid gap-2">
+                            <a asp-controller="Account" asp-action="Login" asp-route-role="MentorManager" class="btn btn-lg text-white" style="background: linear-gradient(135deg, #9333EA 0%, #A855F7 100%);">
+                                <i class="bi bi-box-arrow-in-right me-1"></i> Đăng nhập
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mentor Card -->
+            <div class="swiper-slide" data-role="mentor">
+                <div class="card h-100 role-card shadow-lg border-0">
+                    <div class="card-body text-center p-4">
+                        <div class="mb-4">
+                            <div class="role-icon" style="background: linear-gradient(135deg, #8B5E3C 0%, #A0826D 100%);">
+                                <i class="bi bi-star-fill text-white"></i>
+                            </div>
+                        </div>
+                        <h3 class="card-title mb-3 fw-bold">Mentor</h3>
+                        <p class="card-text text-muted mb-4">
+                            Tham gia lớp học, hỗ trợ sinh viên học tập
+                        </p>
+                        <div class="list-group list-group-flush mb-4 text-start">
+                            <div class="list-group-item border-0 ps-0">
+                                <i class="bi bi-check-circle-fill text-success me-2"></i> Tham gia lớp học
+                            </div>
+                            <div class="list-group-item border-0 ps-0">
+                                <i class="bi bi-check-circle-fill text-success me-2"></i> Hỗ trợ sinh viên
+                            </div>
+                            <div class="list-group-item border-0 ps-0">
+                                <i class="bi bi-check-circle-fill text-success me-2"></i> Chia sẻ kiến thức
+                            </div>
+                        </div>
+                        <div class="d-grid gap-2">
+                            <a asp-controller="Account" asp-action="Login" asp-route-role="Mentor" class="btn btn-lg text-white" style="background: linear-gradient(135deg, #8B5E3C 0%, #A0826D 100%);">
+                                <i class="bi bi-box-arrow-in-right me-1"></i> Đăng nhập
+                            </a>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
+        
+        <!-- Navigation -->
+        <div class="swiper-button-next"></div>
+        <div class="swiper-button-prev"></div>
+        
+        <!-- Pagination -->
+        <div class="swiper-pagination"></div>
     </div>
 </div>
+
+<style>
+    .role-carousel-container {
+        padding: 4rem 2rem;
+        overflow: visible;
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+    .roleSwiper {
+        padding: 40px 0 80px 0;
+        overflow: visible;
+    }
+
+    .swiper-slide {
+        width: 350px;
+        transition: none;
+        opacity: 0;
+        transform: scale(0.8);
+        visibility: hidden;
+    }
+
+    .swiper-slide-active {
+        opacity: 1 !important;
+        transform: scale(1.03) !important;
+        z-index: 3;
+        visibility: visible !important;
+        transition: none;
+    }
+
+    .swiper-slide-prev,
+    .swiper-slide-next {
+        opacity: 0.5 !important;
+        transform: scale(0.85) !important;
+        visibility: visible !important;
+        transition: none;
+    }
+    
+    /* Add transition only when not dragging */
+    .swiper:not(.swiper-dragging) .swiper-slide {
+        transition: all 0.4s ease-out;
+    }
+
+    .role-card {
+        border-radius: 30px;
+        transition: all 0.3s ease;
+        background: #fff;
+        min-height: 550px;
+        height: 100%;
+        border: 3px solid transparent;
+    }
+
+    /* Glow effect cho University (màu vàng) */
+    .swiper-slide-active[data-role="university"] .role-card {
+        box-shadow: 0 0 25px rgba(255, 193, 7, 0.5),
+                    0 0 50px rgba(255, 193, 7, 0.3),
+                    0 0 75px rgba(255, 193, 7, 0.2),
+                    0 20px 60px rgba(0, 0, 0, 0.25) !important;
+        border: 3px solid rgba(255, 193, 7, 0.6) !important;
+    }
+
+    /* Glow effect cho Student (màu xanh dương) */
+    .swiper-slide-active[data-role="student"] .role-card {
+        box-shadow: 0 0 25px rgba(13, 110, 253, 0.5),
+                    0 0 50px rgba(13, 110, 253, 0.3),
+                    0 0 75px rgba(13, 110, 253, 0.2),
+                    0 20px 60px rgba(0, 0, 0, 0.25) !important;
+        border: 3px solid rgba(13, 110, 253, 0.6) !important;
+    }
+
+    /* Glow effect cho Tutor (màu xanh lá) */
+    .swiper-slide-active[data-role="tutor"] .role-card {
+        box-shadow: 0 0 25px rgba(25, 135, 84, 0.5),
+                    0 0 50px rgba(25, 135, 84, 0.3),
+                    0 0 75px rgba(25, 135, 84, 0.2),
+                    0 20px 60px rgba(0, 0, 0, 0.25) !important;
+        border: 3px solid rgba(25, 135, 84, 0.6) !important;
+    }
+
+    /* Glow effect cho Admin (màu đỏ) */
+    .swiper-slide-active[data-role="admin"] .role-card {
+        box-shadow: 0 0 25px rgba(220, 53, 69, 0.5),
+                    0 0 50px rgba(220, 53, 69, 0.3),
+                    0 0 75px rgba(220, 53, 69, 0.2),
+                    0 20px 60px rgba(0, 0, 0, 0.25) !important;
+        border: 3px solid rgba(220, 53, 69, 0.6) !important;
+    }
+
+    /* Glow effect cho MentorManager (màu tím) */
+    .swiper-slide-active[data-role="mentormanager"] .role-card {
+        box-shadow: 0 0 25px rgba(147, 51, 234, 0.5),
+                    0 0 50px rgba(147, 51, 234, 0.3),
+                    0 0 75px rgba(147, 51, 234, 0.2),
+                    0 20px 60px rgba(0, 0, 0, 0.25) !important;
+        border: 3px solid rgba(147, 51, 234, 0.6) !important;
+    }
+
+    /* Glow effect cho Mentor (màu nâu) */
+    .swiper-slide-active[data-role="mentor"] .role-card {
+        box-shadow: 0 0 25px rgba(139, 94, 60, 0.5),
+                    0 0 50px rgba(139, 94, 60, 0.3),
+                    0 0 75px rgba(139, 94, 60, 0.2),
+                    0 20px 60px rgba(0, 0, 0, 0.25) !important;
+        border: 3px solid rgba(139, 94, 60, 0.6) !important;
+    }
+
+    .role-icon {
+        width: 100px;
+        height: 100px;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 3.5rem;
+        margin: 0 auto;
+    }
+
+    .swiper-button-next,
+    .swiper-button-prev {
+        color: rgba(0, 0, 0, 0.4);
+        background: rgba(255, 255, 255, 0.85);
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        transition: all 0.3s ease;
+        backdrop-filter: blur(10px);
+    }
+
+    .swiper-button-next:hover,
+    .swiper-button-prev:hover {
+        background: rgba(0, 0, 0, 0.6);
+        color: white;
+        transform: scale(1.1);
+    }
+
+    .swiper-button-next:after,
+    .swiper-button-prev:after {
+        font-size: 20px;
+        font-weight: bold;
+    }
+
+    .swiper-pagination {
+        bottom: 20px;
+    }
+
+    .swiper-pagination-bullet {
+        width: 12px;
+        height: 12px;
+        background: #ccc;
+        opacity: 0.5;
+        transition: all 0.3s ease;
+    }
+
+    .swiper-pagination-bullet-active {
+        opacity: 1;
+        width: 30px;
+        border-radius: 6px;
+    }
+    
+    /* Dynamic bullet colors for each role */
+    .swiper-pagination-bullet-active.bullet-university {
+        background: #FFC107;
+    }
+    
+    .swiper-pagination-bullet-active.bullet-student {
+        background: #0D6EFD;
+    }
+    
+    .swiper-pagination-bullet-active.bullet-tutor {
+        background: #198754;
+    }
+    
+    .swiper-pagination-bullet-active.bullet-admin {
+        background: #DC3545;
+    }
+    
+    .swiper-pagination-bullet-active.bullet-mentormanager {
+        background: #9333EA;
+    }
+    
+    .swiper-pagination-bullet-active.bullet-mentor {
+        background: #8B5E3C;
+    }
+
+    /* Card hover effect */
+    .role-card:hover {
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+    }
+
+    @@media (max-width: 768px) {
+        .swiper-slide {
+            width: 300px;
+        }
+
+        .swiper-slide-active {
+            transform: scale(1.05);
+        }
+
+        .role-icon {
+            width: 80px;
+            height: 80px;
+            font-size: 2.5rem;
+        }
+
+        .role-card {
+            min-height: 500px;
+        }
+
+        .swiper-button-next,
+        .swiper-button-prev {
+            width: 40px;
+            height: 40px;
+        }
+
+        .swiper-button-next:after,
+        .swiper-button-prev:after {
+            font-size: 16px;
+        }
+    }
+</style>
 
 <div class="row mt-5 mb-5">
     <div class="col-lg-10 mx-auto">
@@ -156,7 +495,7 @@
                                 <h3 class="mb-0">2</h3>
                             </div>
                             <h5 class="fw-bold mb-2">Đăng bài / Nhận bài</h5>
-                            <p class="text-muted small">Học sinh đăng bài, gia sư chọn bài phù hợp</p>
+                            <p class="text-muted small">Học viên đăng bài, giáo viên chọn bài phù hợp</p>
                         </div>
                     </div>
                     <div class="col-md-6 col-lg-3">
@@ -165,7 +504,7 @@
                                 <h3 class="mb-0">3</h3>
                             </div>
                             <h5 class="fw-bold mb-2">Gửi lời giải</h5>
-                            <p class="text-muted small">Gia sư gửi lời giải chi tiết cho học sinh</p>
+                            <p class="text-muted small">Giáo viên gửi lời giải chi tiết cho học viên</p>
                         </div>
                     </div>
                     <div class="col-md-6 col-lg-3">
@@ -174,7 +513,7 @@
                                 <h3 class="mb-0">4</h3>
                             </div>
                             <h5 class="fw-bold mb-2">Thanh toán & Đánh giá</h5>
-                            <p class="text-muted small">Học sinh thanh toán và đánh giá chất lượng</p>
+                            <p class="text-muted small">Học viên thanh toán và đánh giá chất lượng</p>
                         </div>
                     </div>
                 </div>
@@ -198,14 +537,14 @@
                         <div class="hover-scale">
                             <i class="bi bi-people-fill text-primary icon-pulse" style="font-size: 3rem;"></i>
                             <h2 class="fw-bold mt-3 mb-1">1,000+</h2>
-                            <p class="text-muted mb-0">Học sinh</p>
+                            <p class="text-muted mb-0">Học viên</p>
                         </div>
                     </div>
                     <div class="col-md-3">
                         <div class="hover-scale">
                             <i class="bi bi-mortarboard-fill text-success icon-pulse" style="font-size: 3rem;"></i>
                             <h2 class="fw-bold mt-3 mb-1">500+</h2>
-                            <p class="text-muted mb-0">Gia sư</p>
+                            <p class="text-muted mb-0">Giáo viên</p>
                         </div>
                     </div>
                     <div class="col-md-3">
@@ -227,3 +566,93 @@
         </div>
     </div>
 </div>
+
+<script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const swiper = new Swiper('.roleSwiper', {
+            effect: 'coverflow',
+            grabCursor: true,
+            centeredSlides: true,
+            slidesPerView: 3,
+            loop: true,
+            initialSlide: 1,
+            spaceBetween: -50,
+            speed: 400,
+            touchRatio: 1.2,
+            threshold: 5,
+            longSwipesRatio: 0.3,
+            resistance: true,
+            resistanceRatio: 0.85,
+            followFinger: true,
+            coverflowEffect: {
+                rotate: 0,
+                stretch: 0,
+                depth: 200,
+                modifier: 1.2,
+                slideShadows: false,
+            },
+            pagination: {
+                el: '.swiper-pagination',
+                clickable: true,
+            },
+            navigation: {
+                nextEl: '.swiper-button-next',
+                prevEl: '.swiper-button-prev',
+            },
+            breakpoints: {
+                320: {
+                    slidesPerView: 1,
+                    spaceBetween: 20,
+                    speed: 300,
+                    coverflowEffect: {
+                        depth: 0,
+                        modifier: 1
+                    }
+                },
+                768: {
+                    slidesPerView: 2,
+                    spaceBetween: 0,
+                    speed: 350,
+                    coverflowEffect: {
+                        depth: 120,
+                        modifier: 1
+                    }
+                },
+                1024: {
+                    slidesPerView: 3,
+                    spaceBetween: -50,
+                    speed: 400,
+                    coverflowEffect: {
+                        depth: 200,
+                        modifier: 1.2
+                    }
+                }
+            },
+            on: {
+                slideChange: function() {
+                    updatePaginationColor(this);
+                },
+                init: function() {
+                    updatePaginationColor(this);
+                }
+            }
+        });
+        
+        function updatePaginationColor(swiperInstance) {
+            const activeSlide = swiperInstance.slides[swiperInstance.activeIndex];
+            const role = activeSlide.getAttribute('data-role');
+            const activeBullet = document.querySelector('.swiper-pagination-bullet-active');
+            
+            if (activeBullet) {
+                // Remove all role classes
+                activeBullet.classList.remove('bullet-university', 'bullet-student', 'bullet-tutor', 'bullet-admin', 'bullet-mentormanager', 'bullet-mentor');
+                
+                // Add current role class
+                if (role) {
+                    activeBullet.classList.add('bullet-' + role);
+                }
+            }
+        }
+    });
+</script>

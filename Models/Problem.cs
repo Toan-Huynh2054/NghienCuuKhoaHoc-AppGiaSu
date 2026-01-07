@@ -35,6 +35,7 @@
         public string Title { get; set; } = string.Empty;
         public string Description { get; set; } = string.Empty;
         public ProblemType Type { get; set; }
+        public string? SubjectName { get; set; } // Tên môn học cụ thể (VD: Toán cao cấp, Tâm lý học, Web nâng cao)
         public DifficultyLevel Difficulty { get; set; }
         public string ImageUrl { get; set; } = string.Empty;
         public string? AttachmentFile { get; set; }

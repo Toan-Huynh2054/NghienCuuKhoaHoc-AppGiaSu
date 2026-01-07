@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using Webgiasu.Models;
 
 namespace Webgiasu.Services
@@ -8,10 +8,13 @@ namespace Webgiasu.Services
         User? Login(string username, string password, UserRole role);
         bool Register(User user);
         User? GetUserById(int id);
+        User? GetUserByUsername(string username);
         List<User> GetAllUsers();
         List<User> GetPendingTutors();
         bool ApproveTutor(int tutorId);
         List<User> GetUsersByRole(UserRole role);
         bool UpdateUser(User user);
+        bool CreateUser(User user);
+        bool DeleteUser(int userId);
     }
 }

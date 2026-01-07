@@ -1,0 +1,416 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Learn With Mentor</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/animations.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/university-layout.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/dropdown-fix.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/Webgiasu.styles.css" asp-append-version="true" />
+    <style>
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, sans-serif;
+        }
+    </style>
+</head>
+<body>
+@{
+    var userName = Context.Session.GetString("UserName");
+}
+
+<!-- Top Header -->
+<nav class="top-header">
+    <div class="container-fluid px-4">
+        <div class="d-flex align-items-center justify-content-between w-100">
+            <!-- Left: Logo & Toggle -->
+            <div class="d-flex align-items-center">
+                <button class="btn btn-link text-dark me-3" id="sidebarToggle">
+                    <i class="bi bi-list fs-3"></i>
+                </button>
+                <a class="navbar-brand fw-bold text-dark d-flex align-items-center" asp-controller="University" asp-action="Dashboard">
+                    <i class="bi bi-mortarboard-fill me-2 fs-4"></i>
+                    <span class="d-none d-md-inline">Learn With Mentor</span>
+                </a>
+            </div>
+
+            <!-- Right: Actions - SÁT BÊN PHẢI -->
+            <div class="d-flex align-items-center gap-3 ms-auto">
+                <!-- Notifications -->
+                <div class="dropdown">
+                    <button class="btn btn-link position-relative" type="button" data-bs-toggle="dropdown" style="color: rgba(0, 0, 0, 0.7);">
+                        <i class="bi bi-bell fs-5"></i>
+                        <span class="position-absolute bottom-0 start-70 rounded-pill bg-danger px-1 py-0"
+                              style="font-size: 0.58rem;">
+                            3
+                        </span>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end notification-dropdown">
+                        <li class="dropdown-header" style="background: linear-gradient(135deg, #FFC107 0%, #FFCA28 100%); padding: 1rem 1.25rem; margin: -0.5rem -0.5rem 0.5rem -0.5rem; border-radius: 12px 12px 0 0;">
+                            <h6 class="mb-0 text-dark">Thông báo</h6>
+                        </li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            <a class="dropdown-item notification-item" href="#">
+                                <div class="d-flex">
+                                    <div class="notification-icon bg-success">
+                                        <i class="bi bi-check-circle"></i>
+                                    </div>
+                                    <div class="notification-content">
+                                        <p class="mb-1 fw-semibold">Lớp học mới được tạo</p>
+                                        <small class="text-muted">Lớp "Toán cao cấp" đã được tạo thành công</small>
+                                        <small class="d-block text-muted mt-1">5 phút trước</small>
+                                    </div>
+                                </div>
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item notification-item" href="#">
+                                <div class="d-flex">
+                                    <div class="notification-icon bg-info">
+                                        <i class="bi bi-person-plus"></i>
+                                    </div>
+                                    <div class="notification-content">
+                                        <p class="mb-1 fw-semibold">Thành viên mới tham gia</p>
+                                        <small class="text-muted">3 học viên mới tham gia lớp học</small>
+                                        <small class="d-block text-muted mt-1">1 giờ trước</small>
+                                    </div>
+                                </div>
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item notification-item" href="#">
+                                <div class="d-flex">
+                                    <div class="notification-icon bg-warning">
+                                        <i class="bi bi-exclamation-triangle"></i>
+                                    </div>
+                                    <div class="notification-content">
+                                        <p class="mb-1 fw-semibold">Cần xem xét</p>
+                                        <small class="text-muted">Có yêu cầu tham gia lớp học chờ duyệt</small>
+                                        <small class="d-block text-muted mt-1">2 giờ trước</small>
+                                    </div>
+                                </div>
+                            </a>
+                        </li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            <a class="dropdown-item text-center text-warning fw-semibold" href="#">
+                                Xem tất cả thông báo
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+                
+                <!-- Profile -->
+                <div class="dropdown">
+                    <button class="btn btn-link text-dark d-flex align-items-center gap-2 profile-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <img src="https://ui-avatars.com/api/?name=@userName&background=FFC107&color=fff&size=40"
+                             class="rounded-circle profile-avatar" alt="Avatar" width="40" height="40">
+                        <span class="d-none d-md-inline fw-semibold">@userName</span>
+                        <i class="bi bi-chevron-down profile-chevron"></i>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end profile-dropdown">
+                        <li class="dropdown-header">
+                            <div class="text-center py-2">
+                                <img src="https://ui-avatars.com/api/?name=@userName&background=FFC107&color=fff&size=60"
+                                     class="rounded-circle mb-2 profile-avatar-large" alt="Avatar" width="60" height="60">
+                                <h6 class="mb-0 fw-bold">@userName</h6>
+                                <small class="text-muted">Nhà trường</small>
+                            </div>
+                        </li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            <a class="dropdown-item profile-menu-item" asp-controller="University" asp-action="Profile">
+                                <i class="bi bi-person me-2"></i> Thông tin cá nhân
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item profile-menu-item" asp-controller="University" asp-action="Settings">
+                                <i class="bi bi-gear me-2"></i> Cài đặt
+                            </a>
+                        </li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            <a class="dropdown-item profile-menu-item logout-item" asp-controller="Account" asp-action="Logout">
+                                <i class="bi bi-box-arrow-right me-2"></i> Đăng xuất
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<div class="layout-container">
+    <!-- Sidebar Overlay (for mobile) -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-content">
+            <nav class="sidebar-nav">
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a class="nav-link" asp-controller="University" asp-action="Dashboard">
+                            <i class="bi bi-house"></i>
+                            <span>Trang chủ</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" asp-controller="University" asp-action="MyClasses">
+                            <i class="bi bi-journal-text"></i>
+                            <span>Lớp học của tôi</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" asp-controller="University" asp-action="CreateClass">
+                            <i class="bi bi-plus-circle"></i>
+                            <span>Tạo lớp học mới</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" asp-controller="University" asp-action="Students">
+                            <i class="bi bi-people"></i>
+                            <span>Quản lý học viên</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" asp-controller="University" asp-action="Teachers">
+                            <i class="bi bi-person-badge"></i>
+                            <span>Quản lý giáo viên</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" asp-controller="University" asp-action="Statistics">
+                            <i class="bi bi-graph-up"></i>
+                            <span>Thống kê</span>
+                        </a>
+                    </li>
+                    <li class="nav-divider"></li>
+                    <li class="nav-item">
+                        <a class="nav-link" asp-controller="Support" asp-action="Index">
+                            <i class="bi bi-question-circle"></i>
+                            <span>Hỗ trợ</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+
+            <!-- Sidebar Footer -->
+            <div class="sidebar-footer">
+                <div class="card bg-gradient">
+                    <div class="card-body text-center py-3">
+                        <i class="bi bi-building fs-2 mb-2" style="color: #FFC107;"></i>
+                        <p class="mb-1 fw-bold small">Nhà trường</p>
+                        <p class="mb-0 text-muted small">Quản lý giáo dục</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="content-wrapper">
+                <!-- Alert Messages -->
+                @if (TempData["Success"] != null)
+                {
+                    <div class="alert alert-success alert-dismissible fade show custom-alert" role="alert">
+                        <div class="d-flex align-items-center">
+                            <div class="alert-icon-wrapper bg-success">
+                                <i class="bi bi-check-lg"></i>
+                            </div>
+                            <div class="alert-content">
+                                <strong>Thành công!</strong>
+                                <span>@TempData["Success"]</span>
+                            </div>
+                        </div>
+                        <div class="alert-progress"></div>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                }
+                @if (TempData["Error"] != null)
+                {
+                    <div class="alert alert-danger alert-dismissible fade show custom-alert" role="alert">
+                        <div class="d-flex align-items-center">
+                            <div class="alert-icon-wrapper bg-danger">
+                                <i class="bi bi-x-lg"></i>
+                            </div>
+                            <div class="alert-content">
+                                <strong>Lỗi!</strong>
+                                <span>@TempData["Error"]</span>
+                            </div>
+                        </div>
+                        <div class="alert-progress alert-progress-danger"></div>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                }
+
+                @RenderBody()
+
+                <!-- Footer - Scroll cùng content, nền trắng ngang hết -->
+                <footer class="content-footer">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <p class="mb-0 text-muted small">
+                            © 2025 University Portal - Learn With Mentor. All rights reserved.
+                        </p>
+                        <div class="d-flex gap-3">
+                            <a href="#" class="text-muted small text-decoration-none">Hướng dẫn</a>
+                            <a href="#" class="text-muted small text-decoration-none">Hỗ trợ</a>
+                            <a href="#" class="text-muted small text-decoration-none">Liên hệ</a>
+                        </div>
+                    </div>
+                </footer>
+            </div>
+        </main>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    
+    <!-- Initialize Bootstrap Dropdowns -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize all dropdowns manually
+            var dropdownElementList = [].slice.call(document.querySelectorAll('[data-bs-toggle="dropdown"]'));
+            dropdownElementList.forEach(function (dropdownToggleEl) {
+                new bootstrap.Dropdown(dropdownToggleEl);
+            });
+            
+            // Initialize all modals manually
+            var modalElementList = [].slice.call(document.querySelectorAll('.modal'));
+            modalElementList.forEach(function (modalEl) {
+                new bootstrap.Modal(modalEl);
+            });
+            
+            // Fix: Handle modal trigger buttons manually
+            document.querySelectorAll('[data-bs-toggle="modal"]').forEach(function(btn) {
+                btn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    var targetId = this.getAttribute('data-bs-target');
+                    var modalEl = document.querySelector(targetId);
+                    if (modalEl) {
+                        var modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+                        modal.show();
+                    }
+                });
+            });
+        });
+    </script>
+
+    <script>
+        (function() {
+            'use strict';
+            
+            document.addEventListener('DOMContentLoaded', function() {
+                const sidebar = document.getElementById('sidebar');
+                const mainContent = document.querySelector('.main-content');
+                const sidebarToggle = document.getElementById('sidebarToggle');
+                const sidebarOverlay = document.getElementById('sidebarOverlay');
+                
+                if (!sidebar || !sidebarToggle) return;
+                
+                // Check if mobile
+                const isMobile = () => window.innerWidth < 992;
+                
+                // Load saved state (desktop only)
+                if (!isMobile()) {
+                    const state = localStorage.getItem('universitySidebarState');
+                    if (state === 'collapsed') {
+                        sidebar.classList.add('collapsed');
+                        mainContent.classList.add('expanded');
+                    }
+                }
+                
+                // Toggle sidebar
+                sidebarToggle.addEventListener('click', function() {
+                    if (isMobile()) {
+                        // Mobile: slide in/out
+                        sidebar.classList.toggle('show');
+                        sidebarOverlay.classList.toggle('show');
+                        document.body.style.overflow = sidebar.classList.contains('show') ? 'hidden' : '';
+                    } else {
+                        // Desktop: collapse/expand
+                        sidebar.classList.toggle('collapsed');
+                        mainContent.classList.toggle('expanded');
+                        localStorage.setItem('universitySidebarState', 
+                            sidebar.classList.contains('collapsed') ? 'collapsed' : 'expanded');
+                    }
+                });
+                
+                // Close on overlay click
+                if (sidebarOverlay) {
+                    sidebarOverlay.addEventListener('click', function() {
+                        sidebar.classList.remove('show');
+                        sidebarOverlay.classList.remove('show');
+                        document.body.style.overflow = '';
+                    });
+                }
+                
+                // Close on link click (mobile)
+                if (isMobile()) {
+                    document.querySelectorAll('.sidebar-nav .nav-link').forEach(link => {
+                        link.addEventListener('click', function() {
+                            sidebar.classList.remove('show');
+                            sidebarOverlay.classList.remove('show');
+                            document.body.style.overflow = '';
+                        });
+                    });
+                }
+                
+                // Handle resize
+                let resizeTimer;
+                window.addEventListener('resize', function() {
+                    clearTimeout(resizeTimer);
+                    resizeTimer = setTimeout(function() {
+                        if (!isMobile()) {
+                            sidebar.classList.remove('show');
+                            sidebarOverlay.classList.remove('show');
+                            document.body.style.overflow = '';
+                        }
+                    }, 150);
+                });
+                
+                // Active menu highlighting
+                const currentPath = window.location.pathname.toLowerCase();
+                document.querySelectorAll('.sidebar-nav .nav-link').forEach(link => {
+                    const href = link.getAttribute('href');
+                    if (href && currentPath.includes(href.toLowerCase())) {
+                        link.classList.add('active');
+                    }
+                });
+                
+                // Auto hide alerts
+                const alerts = document.querySelectorAll('.custom-alert');
+                alerts.forEach(function(alert) {
+                    const progress = alert.querySelector('.alert-progress');
+                    if (progress) {
+                        progress.style.animation = 'alertProgress 8s linear forwards';
+                    }
+                    
+                    setTimeout(function() {
+                        if (alert && alert.parentNode) {
+                            alert.style.animation = 'alertSlideOut 0.5s ease-out forwards';
+                            setTimeout(function() {
+                                if (alert.parentNode) {
+                                    alert.parentNode.removeChild(alert);
+                                }
+                            }, 500);
+                        }
+                    }, 8000);
+                });
+            });
+        })();
+    </script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

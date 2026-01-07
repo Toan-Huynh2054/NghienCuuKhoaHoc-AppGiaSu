@@ -1500,6 +1500,7 @@ namespace Webgiasu.Controllers
                         Title = model.Title,
                         Description = model.Description,
                         Type = model.Type,
+                        SubjectName = model.SubjectName,
                         Difficulty = model.Difficulty,
                         ImageUrl = model.ImageFile != null ? $"/images/{model.ImageFile.FileName}" : "/images/default.jpg",
                         AttachmentFile = attachmentUrl,

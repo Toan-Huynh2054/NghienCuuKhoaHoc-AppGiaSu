@@ -2,7 +2,7 @@
 @using System.Text.RegularExpressions
 
 @{
-    ViewData["Title"] = "Trang chủ - Gia sư";
+    ViewData["Title"] = "Trang chủ - Giáo viên";
     Layout = "~/Views/Shared/_TutorLayout.cshtml";
     var avgRating = ViewBag.AverageRating ?? 0.0;
     var totalRatings = ViewBag.TotalRatings ?? 0;
@@ -25,19 +25,34 @@
                 <i class="bi bi-mortarboard" style="font-size: 2rem; color:#2ecc71;"></i>
             </div>
             <div>
-                <h2 class="fw-bold mb-1">Trang chủ Gia sư</h2>
-                <p class="text-muted mb-0">
-                    <i class="bi bi-calendar3"></i> @DateTime.Now.ToString("dddd, dd MMMM yyyy") 
-                    <span class="mx-2">•</span>
-                    <i class="bi bi-clock"></i> <span class="clock">@DateTime.Now.ToString("HH:mm")</span>
-                </p>
+                <h2 class="fw-bold mb-1">Trang chủ Giáo viên</h2>
+                <p class="text-muted mb-0 small">Quản lý bài toán và hỗ trợ học viên</p>
             </div>
         </div>
     </div>
     <div class="col-auto">
-        <a asp-action="AvailableProblems" class="btn btn-success btn-lg shadow-sm">
-            <i class="bi bi-search"></i> Tìm bài toán mới
-        </a>
+        <div class="d-flex align-items-center gap-2">
+            <a asp-action="AvailableProblems" class="btn btn-success btn-lg shadow-sm">
+                <i class="bi bi-search"></i> Tìm bài toán mới
+            </a>
+            <div class="card border-0 shadow-sm" style="background: linear-gradient(135deg, #4CAF50 0%, #66BB6A 100%);">
+                <div class="card-body py-2 px-3">
+                    <div class="d-flex align-items-center text-white">
+                        <i class="bi bi-calendar3 me-2" style="font-size: 1.2rem;"></i>
+                        <div>
+                            <div class="small">
+                                <i class="bi bi-calendar-event"></i>
+                                <span id="currentDate">@DateTime.Now.ToString("dddd, dd MMMM yyyy", new System.Globalization.CultureInfo("vi-VN"))</span>
+                            </div>
+                            <div class="fw-bold" style="font-size: 1.1rem;">
+                                <i class="bi bi-clock"></i>
+                                <span id="currentTime">@DateTime.Now.ToString("HH:mm:ss")</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 </div>
 
@@ -157,18 +172,18 @@
                             </div>
                             <p class="mb-2 fw-semibold">
                                 <i class="bi bi-people-fill text-primary"></i> 
-                                <strong class="text-primary">@totalRatings</strong> học sinh đã đánh giá
+                                <strong class="text-primary">@totalRatings</strong> học viên đã đánh giá
                             </p>
                             @if (avgRating >= 4.5)
                             {
                                 <span class="badge bg-success px-3 py-2">
-                                    <i class="bi bi-award-fill"></i> Gia sư xuất sắc!
+                                    <i class="bi bi-award-fill"></i> Giáo viên xuất sắc!
                                 </span>
                             }
                             else if (avgRating >= 3.5)
                             {
                                 <span class="badge bg-info px-3 py-2">
-                                    <i class="bi bi-hand-thumbs-up-fill"></i> Gia sư tốt!
+                                    <i class="bi bi-hand-thumbs-up-fill"></i> Giáo viên tốt!
                                 </span>
                             }
                         </div>
@@ -357,6 +372,31 @@
         </div>
     </div>
 </div>
+
+@section Scripts {
+    <script>
+        // Update time every second
+        function updateDateTime() {
+            const now = new Date();
+            
+            // Format time (HH:mm:ss)
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const seconds = String(now.getSeconds()).padStart(2, '0');
+            const timeString = `${hours}:${minutes}:${seconds}`;
+            
+            // Update time
+            const timeElement = document.getElementById('currentTime');
+            if (timeElement) {
+                timeElement.textContent = timeString;
+            }
+        }
+
+        // Update time immediately and then every second
+        updateDateTime();
+        setInterval(updateDateTime, 1000);
+    </script>
+}
 
 <!-- Statistics -->
 <div class="row">

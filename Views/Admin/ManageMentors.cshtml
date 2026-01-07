@@ -1,0 +1,253 @@
+﻿@model IEnumerable<Webgiasu.Models.User>
+@{
+    ViewData["Title"] = "Quản lý Mentor";
+    Layout = "_AdminLayout";
+}
+
+<div class="row mb-4">
+    <div class="col">
+        <h2 class="fw-bold">
+            <i class="bi bi-award text-success"></i> Quản lý Mentor
+        </h2>
+        <p class="text-muted">Danh sách tất cả các Mentor trong hệ thống</p>
+    </div>
+    <div class="col-auto">
+        <a asp-action="CreateMentor" class="btn btn-success">
+            <i class="bi bi-plus-circle me-1"></i> Tạo Mentor mới
+        </a>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card text-center shadow-sm card-hover border-0">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div class="flex-shrink-0">
+                        <div class="bg-success bg-opacity-10 rounded p-3">
+                            <i class="bi bi-award text-success fs-3"></i>
+                        </div>
+                    </div>
+                    <div class="flex-grow-1 ms-3 text-start">
+                        <h6 class="text-muted mb-1">Tổng số Mentor</h6>
+                        <h3 class="fw-bold mb-0 text-success">@Model.Count()</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center shadow-sm card-hover border-0">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div class="flex-shrink-0">
+                        <div class="bg-primary bg-opacity-10 rounded p-3">
+                            <i class="bi bi-check-circle text-primary fs-3"></i>
+                        </div>
+                    </div>
+                    <div class="flex-grow-1 ms-3 text-start">
+                        <h6 class="text-muted mb-1">Mentor hoạt động</h6>
+                        <h3 class="fw-bold mb-0 text-primary">@Model.Count(m => m.IsApproved)</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center shadow-sm card-hover border-0">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div class="flex-shrink-0">
+                        <div class="bg-info bg-opacity-10 rounded p-3">
+                            <i class="bi bi-person-badge text-info fs-3"></i>
+                        </div>
+                    </div>
+                    <div class="flex-grow-1 ms-3 text-start">
+                        <h6 class="text-muted mb-1">Mới trong tháng</h6>
+                        <h3 class="fw-bold mb-0 text-info">@Model.Count(m => m.RegisteredDate.Month == DateTime.Now.Month)</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Mentors Table -->
+<div class="card shadow-sm border-0">
+    <div class="card-header py-3" style="background: linear-gradient(135deg, #28a745 0%, #20c997 100%);">
+        <h5 class="mb-0 text-white"><i class="bi bi-list-ul me-2"></i>Danh sách Mentor</h5>
+    </div>
+    <div class="card-body">
+        @if (!Model.Any())
+        {
+            <div class="alert alert-info mb-0">
+                <i class="bi bi-info-circle me-2"></i>
+                Chưa có Mentor nào. <a asp-action="CreateMentor" class="alert-link">Tạo Mentor đầu tiên</a>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th width="5%">ID</th>
+                            <th width="20%">Thông tin</th>
+                            <th width="15%">Username</th>
+                            <th width="15%">Email</th>
+                            <th width="12%">Số điện thoại</th>
+                            <th width="12%">Trình độ</th>
+                            <th width="10%">Ngày tạo</th>
+                            <th width="11%" class="text-center">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var mentor in Model.OrderByDescending(m => m.RegisteredDate))
+                        {
+                            <tr>
+                                <td class="fw-bold text-muted">#@mentor.Id</td>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <img src="https://ui-avatars.com/api/?name=@Uri.EscapeDataString(mentor.FullName)&background=28a745&color=fff&size=40"
+                                             class="rounded-circle me-2" width="40" height="40" alt="@mentor.FullName">
+                                        <div>
+                                            <div class="fw-bold">@mentor.FullName</div>
+                                            <small class="text-muted">@mentor.Faculty</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td><code>@mentor.Username</code></td>
+                                <td>@mentor.Email</td>
+                                <td>@mentor.PhoneNumber</td>
+                                <td>
+                                    @if (!string.IsNullOrEmpty(mentor.EducationLevel))
+                                    {
+                                        <span class="badge bg-info">@mentor.EducationLevel</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">Chưa cập nhật</span>
+                                    }
+                                </td>
+                                <td>
+                                    <small>@mentor.RegisteredDate.ToString("dd/MM/yyyy")</small>
+                                </td>
+                                <td class="text-center">
+                                    <div class="btn-group btn-group-sm" role="group">
+                                        <button type="button" class="btn btn-outline-primary" 
+                                                title="Reset mật khẩu"
+                                                onclick="resetPassword(@mentor.Id, '@mentor.FullName')">
+                                            <i class="bi bi-key"></i>
+                                        </button>
+                                        <button type="button" class="btn btn-outline-danger" 
+                                                title="Xóa"
+                                                onclick="deleteMentor(@mentor.Id, '@mentor.FullName')">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>
+
+<!-- Reset Password Modal -->
+<div class="modal fade" id="resetPasswordModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title">
+                    <i class="bi bi-key me-2"></i>Reset mật khẩu Mentor
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Nhập mật khẩu mới cho <strong id="resetMentorName"></strong>:</p>
+                <input type="hidden" id="resetMentorId" />
+                <input type="password" class="form-control" id="newPassword" placeholder="Mật khẩu mới (tối thiểu 6 ký tự)" />
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                <button type="button" class="btn btn-primary" onclick="confirmResetPassword()">
+                    <i class="bi bi-check-circle me-1"></i>Xác nhận
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function resetPassword(id, name) {
+            document.getElementById('resetMentorId').value = id;
+            document.getElementById('resetMentorName').textContent = name;
+            document.getElementById('newPassword').value = '';
+            new bootstrap.Modal(document.getElementById('resetPasswordModal')).show();
+        }
+
+        function confirmResetPassword() {
+            const id = document.getElementById('resetMentorId').value;
+            const newPassword = document.getElementById('newPassword').value;
+
+            if (!newPassword || newPassword.length < 6) {
+                alert('Mật khẩu phải có ít nhất 6 ký tự!');
+                return;
+            }
+
+            fetch('/Admin/ResetMentorPassword', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value
+                },
+                body: JSON.stringify({ id: id, newPassword: newPassword })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert(data.message);
+                    bootstrap.Modal.getInstance(document.getElementById('resetPasswordModal')).hide();
+                } else {
+                    alert('Lỗi: ' + data.message);
+                }
+            })
+            .catch(error => {
+                alert('Đã xảy ra lỗi!');
+                console.error(error);
+            });
+        }
+
+        function deleteMentor(id, name) {
+            if (!confirm(`Bạn có chắc chắn muốn xóa Mentor "${name}"?\n\nLưu ý: Thao tác này không thể hoàn tác!`)) {
+                return;
+            }
+
+            fetch('/Admin/DeleteMentor', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value
+                },
+                body: JSON.stringify({ id: id })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert(data.message);
+                    location.reload();
+                } else {
+                    alert('Lỗi: ' + data.message);
+                }
+            })
+            .catch(error => {
+                alert('Đã xảy ra lỗi!');
+                console.error(error);
+            });
+        }
+    </script>
+}

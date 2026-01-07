@@ -9,6 +9,12 @@
         public string Email { get; set; } = string.Empty;
         public string PhoneNumber { get; set; } = string.Empty;
         public UserRole Role { get; set; }
+        
+        // Education Level Fields
+        public string? EducationLevel { get; set; } // Tiểu học, THCS, THPT, Đại học
+        public string? Grade { get; set; } // Lớp 1-12 (for Tiểu học, THCS, THPT)
+        public string? Faculty { get; set; } // Khoa (for Đại học)
+        public string? Major { get; set; } // Ngành (for Đại học)
         public bool IsApproved { get; set; } // Dành cho Tutor
         public DateTime RegisteredDate { get; set; }
         public bool IsPremium { get; set; } = false;

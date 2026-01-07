@@ -6,6 +6,9 @@
         Webgiasu.Models.UserRole.Student => "Học sinh",
         Webgiasu.Models.UserRole.Tutor => "Gia sư",
         Webgiasu.Models.UserRole.Admin => "Quản trị viên",
+        Webgiasu.Models.UserRole.University => "Nhà trường",
+        Webgiasu.Models.UserRole.MentorManager => "Quản lý Mentor",
+        Webgiasu.Models.UserRole.Mentor => "Mentor",
         _ => "Người dùng"
     };
     var roleIcon = Model.Role switch
@@ -13,6 +16,9 @@
         Webgiasu.Models.UserRole.Student => "bi-person-circle",
         Webgiasu.Models.UserRole.Tutor => "bi-mortarboard",
         Webgiasu.Models.UserRole.Admin => "bi-shield-check",
+        Webgiasu.Models.UserRole.University => "bi-building",
+        Webgiasu.Models.UserRole.MentorManager => "bi-award-fill",
+        Webgiasu.Models.UserRole.Mentor => "bi-star-fill",
         _ => "bi-person"
     };
     var roleColor = Model.Role switch
@@ -20,6 +26,9 @@
         Webgiasu.Models.UserRole.Student => "primary",
         Webgiasu.Models.UserRole.Tutor => "success",
         Webgiasu.Models.UserRole.Admin => "danger",
+        Webgiasu.Models.UserRole.University => "warning",
+        Webgiasu.Models.UserRole.MentorManager => "mentormanager",
+        Webgiasu.Models.UserRole.Mentor => "mentor",
         _ => "secondary"
     };
     var glowClass = Model.Role switch
@@ -27,23 +36,49 @@
         Webgiasu.Models.UserRole.Student => "hover-glow-primary",
         Webgiasu.Models.UserRole.Tutor => "hover-glow-success",
         Webgiasu.Models.UserRole.Admin => "hover-glow-danger",
+        Webgiasu.Models.UserRole.University => "hover-glow-warning",
+        Webgiasu.Models.UserRole.MentorManager => "hover-glow-mentormanager",
+        Webgiasu.Models.UserRole.Mentor => "hover-glow-mentor",
         _ => "hover-glow-primary"
     };
+    var headerStyle = (Model.Role == Webgiasu.Models.UserRole.Mentor || Model.Role == Webgiasu.Models.UserRole.MentorManager) 
+        ? (Model.Role == Webgiasu.Models.UserRole.Mentor 
+            ? "background: linear-gradient(135deg, #8B5E3C 0%, #A0826D 100%);" 
+            : "background: linear-gradient(135deg, #9333EA 0%, #A855F7 100%);")
+        : "";
+    var badgeStyle = (Model.Role == Webgiasu.Models.UserRole.Mentor || Model.Role == Webgiasu.Models.UserRole.MentorManager)
+        ? "background: rgba(255,255,255,0.3); color: white; border: 1px solid rgba(255,255,255,0.5);"
+        : "";
+    var iconColorStyle = Model.Role == Webgiasu.Models.UserRole.Mentor 
+        ? "color: #8B5E3C;" 
+        : Model.Role == Webgiasu.Models.UserRole.MentorManager 
+            ? "color: #9333EA;" 
+            : "";
+    var buttonStyle = Model.Role == Webgiasu.Models.UserRole.Mentor 
+        ? "background: linear-gradient(135deg, #8B5E3C 0%, #A0826D 100%); border: none;" 
+        : Model.Role == Webgiasu.Models.UserRole.MentorManager 
+            ? "background: linear-gradient(135deg, #9333EA 0%, #A855F7 100%); border: none;" 
+            : "";
+    var backButtonStyle = Model.Role == Webgiasu.Models.UserRole.Mentor 
+        ? "border: 2px solid #8B5E3C; color: #8B5E3C;" 
+        : Model.Role == Webgiasu.Models.UserRole.MentorManager 
+            ? "border: 2px solid #9333EA; color: #9333EA;" 
+            : "";
 }
 
 <link rel="stylesheet" href="~/css/animations.css" asp-append-version="true" />
 
 <div class="container mt-5 mb-5">
-    <div class="row justify-content-center">
-        <div class="col-lg-5 col-md-7">
-            <div class="card shadow-lg border-0 login-card @glowClass fade-in">
-                <div class="card-header bg-@roleColor bg-gradient text-white text-center py-4 login-header">
-                    <div class="mb-2 icon-container">
-                        <i class="@roleIcon icon-bounce" style="font-size: 3.5rem;"></i>
-                    </div>
-                    <h2 class="fw-bold mb-1 fade-in-up delay-1">Đăng nhập</h2>
-                    <p class="mb-0 fade-in-up delay-2">Vai trò: <span class="badge bg-white text-@roleColor badge-animated">@roleText</span></p>
+<div class="row justify-content-center">
+    <div class="col-lg-5 col-md-7">
+        <div class="card shadow-lg border-0 login-card @glowClass fade-in">
+            <div class="card-header @(Model.Role == Webgiasu.Models.UserRole.Mentor || Model.Role == Webgiasu.Models.UserRole.MentorManager ? "" : "bg-" + roleColor + " bg-gradient") text-white text-center py-4 login-header" style="@headerStyle">
+                <div class="mb-2 icon-container">
+                    <i class="@roleIcon icon-bounce" style="font-size: 3.5rem;"></i>
                 </div>
+                <h2 class="fw-bold mb-1 fade-in-up delay-1">Đăng nhập</h2>
+                <p class="mb-0 fade-in-up delay-2">Vai trò: <span class="badge @(Model.Role == Webgiasu.Models.UserRole.University ? "bg-white text-warning" : Model.Role == Webgiasu.Models.UserRole.Mentor || Model.Role == Webgiasu.Models.UserRole.MentorManager ? "badge-custom" : "bg-white text-" + roleColor) badge-animated" style="@badgeStyle">@roleText</span></p>
+            </div>
                 
                 <div class="card-body p-4 p-md-5">
                     <form asp-action="Login" method="post">
@@ -51,14 +86,14 @@
                         
                         <div class="mb-4 fade-in-up delay-2">
                             <label asp-for="Username" class="form-label fw-bold">
-                                <i class="bi bi-person-badge-fill text-@roleColor me-1"></i> Tên đăng nhập
+                                <i class="bi bi-person-badge-fill @(Model.Role == Webgiasu.Models.UserRole.Mentor || Model.Role == Webgiasu.Models.UserRole.MentorManager ? "" : "text-" + roleColor) me-1" style="@iconColorStyle"></i> Tên đăng nhập
                             </label>
                             <input asp-for="Username" class="form-control form-control-lg form-control-animated" placeholder="Nhập tên đăng nhập" required autofocus />
                         </div>
 
                         <div class="mb-4 fade-in-up delay-3">
                             <label asp-for="Password" class="form-label fw-bold">
-                                <i class="bi bi-lock-fill text-@roleColor me-1"></i> Mật khẩu
+                                <i class="bi bi-lock-fill @(Model.Role == Webgiasu.Models.UserRole.Mentor || Model.Role == Webgiasu.Models.UserRole.MentorManager ? "" : "text-" + roleColor) me-1" style="@iconColorStyle"></i> Mật khẩu
                             </label>
                             <div class="input-group">
                                 <input asp-for="Password" type="password" class="form-control form-control-lg form-control-animated" placeholder="Nhập mật khẩu" required id="passwordInput" />
@@ -78,7 +113,7 @@
                         </div>
 
                         <div class="d-grid gap-2 mb-3 fade-in-up delay-4">
-                            <button type="submit" class="btn btn-@roleColor btn-lg btn-pill">
+                            <button type="submit" class="btn @(Model.Role == Webgiasu.Models.UserRole.Mentor || Model.Role == Webgiasu.Models.UserRole.MentorManager ? "text-white" : Model.Role == Webgiasu.Models.UserRole.University ? "btn-" + roleColor + " text-white" : "btn-" + roleColor) btn-lg btn-pill" style="@buttonStyle">
                                 <i class="bi bi-box-arrow-in-right me-1"></i> Đăng nhập
                             </button>
                         </div>
@@ -119,7 +154,7 @@
 
                         <div class="text-center fade-in-up delay-5">
                             <p class="text-muted mb-3">Chưa có tài khoản?</p>
-                            @if (Model.Role != Webgiasu.Models.UserRole.Admin)
+                            @if (Model.Role != Webgiasu.Models.UserRole.Admin && Model.Role != Webgiasu.Models.UserRole.MentorManager && Model.Role != Webgiasu.Models.UserRole.Mentor)
                             {
                                 <a asp-action="Register" asp-route-role="@Model.Role.ToString()" class="btn btn-outline-@roleColor btn-pill btn-animated px-5">
                                     <i class="bi bi-person-plus me-2"></i> Đăng ký ngay
@@ -128,7 +163,7 @@
                             else
                             {
                                 <p class="text-muted small">
-                                    <i class="bi bi-lock"></i> Tài khoản admin không thể đăng ký
+                                    <i class="bi bi-lock"></i> @(Model.Role == Webgiasu.Models.UserRole.Admin ? "Tài khoản admin không thể đăng ký" : "Tài khoản này được cấp bởi quản trị viên")
                                 </p>
                             }
                         </div>
@@ -136,7 +171,7 @@
                 </div>
 
                 <div class="card-footer bg-light text-center py-3 fade-in-up delay-5">
-                    <a asp-controller="Home" asp-action="Index" asp-route-role="@Model.Role.ToString()" class="btn btn-outline-@roleColor btn-pill btn-animated px-5">
+                    <a asp-controller="Home" asp-action="Index" asp-route-role="@Model.Role.ToString()" class="btn @(Model.Role == Webgiasu.Models.UserRole.Mentor || Model.Role == Webgiasu.Models.UserRole.MentorManager ? "" : "btn-outline-" + roleColor) btn-pill btn-animated px-5" style="@backButtonStyle">
                         <i class="bi bi-arrow-left me-1"></i> Quay lại trang chủ
                     </a>
                 </div>
@@ -188,8 +223,27 @@
     }
     
     .form-control-animated:focus {
+        @if (Model.Role == Webgiasu.Models.UserRole.MentorManager)
+        {
+            <text>
+        border-color: #9333EA;
+        box-shadow: 0 0 0 4px rgba(147, 51, 234, 0.15);
+            </text>
+        }
+        else if (Model.Role == Webgiasu.Models.UserRole.Mentor)
+        {
+            <text>
+        border-color: #8B5E3C;
+        box-shadow: 0 0 0 4px rgba(139, 94, 60, 0.15);
+            </text>
+        }
+        else
+        {
+            <text>
         border-color: var(--bs-@roleColor, #667eea);
         box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.15);
+            </text>
+        }
         transform: translateY(-2px);
     }
     
@@ -258,6 +312,15 @@
     
     .login-card {
         animation: floatIn 0.8s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    }
+    
+    /* Hover glow effects for Mentor and MentorManager */
+    .hover-glow-mentor:hover {
+        box-shadow: 0 0 30px rgba(139, 94, 60, 0.6), 0 0 60px rgba(139, 94, 60, 0.4);
+    }
+    
+    .hover-glow-mentormanager:hover {
+        box-shadow: 0 0 30px rgba(147, 51, 234, 0.6), 0 0 60px rgba(147, 51, 234, 0.4);
     }
 </style>
 

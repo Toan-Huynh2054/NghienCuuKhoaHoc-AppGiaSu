@@ -1,6 +1,6 @@
 ﻿@model Webgiasu.Models.ViewModels.StudentDashboardViewModel
 @{
-    ViewData["Title"] = "Trang chủ - Học sinh";
+    ViewData["Title"] = "Trang chủ - Học viên";
     Layout = "~/Views/Shared/_StudentLayout.cshtml";
 }
 
@@ -9,18 +9,32 @@
     <div class="page-header d-flex flex-wrap justify-content-between align-items-center mb-4">
         <div class="mb-2 mb-md-0">
             <h5 class="fw-bold mb-1 text-dark">
-                <i class="bi bi-mortarboard text-primary me-2"></i>Trang chủ Học sinh
+                <i class="bi bi-mortarboard text-primary me-2"></i>Trang chủ Học viên
             </h5>
             <p class="text-muted mb-0 small">Quản lý bài toán và theo dõi tiến độ học tập</p>
-            <p class="text-muted mb-0">
-                <i class="bi bi-calendar3"></i> @DateTime.Now.ToString("dddd, dd MMMM yyyy")
-                <span class="mx-2">•</span>
-                <i class="bi bi-clock"></i> <span class="clock">@DateTime.Now.ToString("HH:mm")</span>
-            </p>
         </div>
-        <a asp-action="CreateProblem" class="btn btn-primary btn-sm shadow-sm">
-            <i class="bi bi-plus-circle me-1"></i> Đăng bài mới
-        </a>
+        <div class="d-flex align-items-center gap-2">
+            <a asp-action="CreateProblem" class="btn btn-primary btn-sm shadow-sm">
+                <i class="bi bi-plus-circle me-1"></i> Đăng bài mới
+            </a>
+            <div class="card border-0 shadow-sm" style="background: linear-gradient(135deg, #2196F3 0%, #03A9F4 100%);">
+                <div class="card-body py-2 px-3">
+                    <div class="d-flex align-items-center text-white">
+                        <i class="bi bi-calendar3 me-2" style="font-size: 1.2rem;"></i>
+                        <div>
+                            <div class="small">
+                                <i class="bi bi-calendar-event"></i>
+                                <span id="currentDate">@DateTime.Now.ToString("dddd, dd MMMM yyyy", new System.Globalization.CultureInfo("vi-VN"))</span>
+                            </div>
+                            <div class="fw-bold" style="font-size: 1.1rem;">
+                                <i class="bi bi-clock"></i>
+                                <span id="currentTime">@DateTime.Now.ToString("HH:mm:ss")</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 
     <!-- Stats Cards -->
@@ -128,7 +142,7 @@
                                 };
                                 var statusText = problem.Status switch
                                 {
-                                    Webgiasu.Models.ProblemStatus.WaitingForTutor => "Chờ gia sư",
+                                    Webgiasu.Models.ProblemStatus.WaitingForTutor => "Chờ giáo viên",
                                     Webgiasu.Models.ProblemStatus.InProgress => "Đang giải",
                                     Webgiasu.Models.ProblemStatus.Solved => "Đã giải",
                                     _ => "Khác"
@@ -176,7 +190,7 @@
                 <div class="text-center py-5">
                     <i class="bi bi-inbox text-muted" style="font-size: 3rem; opacity: 0.3;"></i>
                     <h6 class="text-muted mt-3">Chưa có bài toán nào</h6>
-                    <p class="text-muted small mb-3">Đăng bài toán đầu tiên để nhận hỗ trợ từ gia sư</p>
+                    <p class="text-muted small mb-3">Đăng bài toán đầu tiên để nhận hỗ trợ từ giáo viên</p>
                     <a asp-action="CreateProblem" class="btn btn-primary btn-sm">
                         <i class="bi bi-plus-circle"></i> Đăng bài ngay
                     </a>
@@ -188,6 +202,25 @@
 
 @section Scripts {
     <script>
-        // Dashboard specific scripts if needed
+        // Update time every second
+        function updateDateTime() {
+            const now = new Date();
+            
+            // Format time (HH:mm:ss)
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const seconds = String(now.getSeconds()).padStart(2, '0');
+            const timeString = `${hours}:${minutes}:${seconds}`;
+            
+            // Update time
+            const timeElement = document.getElementById('currentTime');
+            if (timeElement) {
+                timeElement.textContent = timeString;
+            }
+        }
+
+        // Update time immediately and then every second
+        updateDateTime();
+        setInterval(updateDateTime, 1000);
     </script>
 }

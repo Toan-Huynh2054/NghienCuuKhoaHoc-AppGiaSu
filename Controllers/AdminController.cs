@@ -231,5 +231,256 @@ namespace Webgiasu.Controllers
             // TODO: Implement logs model and logic
             return View();
         }
+
+        // ==================== MENTOR MANAGER MANAGEMENT ====================
+        
+        // Danh sách MentorManager
+        public IActionResult ManageMentorManagers()
+        {
+            var userId = GetCurrentUserId();
+            if (userId == 0) return RedirectToAction("Login", "Account");
+
+            ViewBag.PendingTutorApprovals = _userService.GetPendingTutors().Count;
+            ViewBag.TotalMentors = _userService.GetUsersByRole(UserRole.Mentor).Count;
+
+            var mentorManagers = _userService.GetUsersByRole(UserRole.MentorManager);
+            return View(mentorManagers);
+        }
+
+        // Tạo MentorManager - GET
+        [HttpGet]
+        public IActionResult CreateMentorManager()
+        {
+            var userId = GetCurrentUserId();
+            if (userId == 0) return RedirectToAction("Login", "Account");
+
+            ViewBag.PendingTutorApprovals = _userService.GetPendingTutors().Count;
+
+            return View(new CreateUserViewModel());
+        }
+
+        // Tạo MentorManager - POST
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult CreateMentorManager(CreateUserViewModel model)
+        {
+            var userId = GetCurrentUserId();
+            if (userId == 0) return RedirectToAction("Login", "Account");
+
+            ViewBag.PendingTutorApprovals = _userService.GetPendingTutors().Count;
+
+            if (!ModelState.IsValid)
+                return View(model);
+
+            if (model.Password != model.ConfirmPassword)
+            {
+                ModelState.AddModelError("ConfirmPassword", "Mật khẩu xác nhận không khớp!");
+                return View(model);
+            }
+
+            // Kiểm tra username đã tồn tại
+            if (_userService.GetUserByUsername(model.Username) != null)
+            {
+                ModelState.AddModelError("Username", "Tên đăng nhập đã tồn tại!");
+                return View(model);
+            }
+
+            var mentorManager = new User
+            {
+                Username = model.Username,
+                Password = model.Password,
+                FullName = model.FullName,
+                Email = model.Email,
+                PhoneNumber = model.PhoneNumber,
+                Role = UserRole.MentorManager,
+                IsApproved = true,
+                RegisteredDate = DateTime.Now,
+                EducationLevel = model.EducationLevel,
+                Grade = model.Grade,
+                Faculty = model.Faculty,
+                Major = model.Major
+            };
+
+            if (_userService.CreateUser(mentorManager))
+            {
+                TempData["Success"] = $"Tạo tài khoản Quản lý Mentor '{mentorManager.Username}' thành công!";
+                return RedirectToAction("ManageMentorManagers");
+            }
+            else
+            {
+                TempData["Error"] = "Không thể tạo tài khoản!";
+                return View(model);
+            }
+        }
+
+        // Xóa MentorManager
+        [HttpPost]
+        public IActionResult DeleteMentorManager(int id)
+        {
+            var userId = GetCurrentUserId();
+            if (userId == 0)
+                return Json(new { success = false, message = "Không có quyền!" });
+
+            var mentorManager = _userService.GetUserById(id);
+            if (mentorManager == null || mentorManager.Role != UserRole.MentorManager)
+                return Json(new { success = false, message = "Không tìm thấy Quản lý Mentor!" });
+
+            if (_userService.DeleteUser(id))
+            {
+                return Json(new { success = true, message = "Xóa Quản lý Mentor thành công!" });
+            }
+            else
+            {
+                return Json(new { success = false, message = "Không thể xóa Quản lý Mentor!" });
+            }
+        }
+
+        // Reset mật khẩu MentorManager
+        [HttpPost]
+        public IActionResult ResetMentorManagerPassword(int id, string newPassword)
+        {
+            var userId = GetCurrentUserId();
+            if (userId == 0)
+                return Json(new { success = false, message = "Không có quyền!" });
+
+            var mentorManager = _userService.GetUserById(id);
+            if (mentorManager == null || mentorManager.Role != UserRole.MentorManager)
+                return Json(new { success = false, message = "Không tìm thấy Quản lý Mentor!" });
+
+            mentorManager.Password = newPassword;
+            if (_userService.UpdateUser(mentorManager))
+            {
+                return Json(new { success = true, message = "Reset mật khẩu thành công!" });
+            }
+            else
+            {
+                return Json(new { success = false, message = "Không thể reset mật khẩu!" });
+            }
+        }
+
+        // ==================== MENTOR MANAGEMENT ====================
+        
+        // Danh sách Mentor
+        public IActionResult ManageMentors()
+        {
+            var userId = GetCurrentUserId();
+            if (userId == 0) return RedirectToAction("Login", "Account");
+
+            ViewBag.PendingTutorApprovals = _userService.GetPendingTutors().Count;
+
+            var mentors = _userService.GetUsersByRole(UserRole.Mentor);
+            return View(mentors);
+        }
+
+        // Tạo Mentor - GET
+        [HttpGet]
+        public IActionResult CreateMentor()
+        {
+            var userId = GetCurrentUserId();
+            if (userId == 0) return RedirectToAction("Login", "Account");
+
+            ViewBag.PendingTutorApprovals = _userService.GetPendingTutors().Count;
+
+            return View(new CreateUserViewModel());
+        }
+
+        // Tạo Mentor - POST
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult CreateMentor(CreateUserViewModel model)
+        {
+            var userId = GetCurrentUserId();
+            if (userId == 0) return RedirectToAction("Login", "Account");
+
+            ViewBag.PendingTutorApprovals = _userService.GetPendingTutors().Count;
+
+            if (!ModelState.IsValid)
+                return View(model);
+
+            if (model.Password != model.ConfirmPassword)
+            {
+                ModelState.AddModelError("ConfirmPassword", "Mật khẩu xác nhận không khớp!");
+                return View(model);
+            }
+
+            // Kiểm tra username đã tồn tại
+            if (_userService.GetUserByUsername(model.Username) != null)
+            {
+                ModelState.AddModelError("Username", "Tên đăng nhập đã tồn tại!");
+                return View(model);
+            }
+
+            var mentor = new User
+            {
+                Username = model.Username,
+                Password = model.Password,
+                FullName = model.FullName,
+                Email = model.Email,
+                PhoneNumber = model.PhoneNumber,
+                Role = UserRole.Mentor,
+                IsApproved = true,
+                RegisteredDate = DateTime.Now,
+                EducationLevel = model.EducationLevel,
+                Grade = model.Grade,
+                Faculty = model.Faculty,
+                Major = model.Major
+            };
+
+            if (_userService.CreateUser(mentor))
+            {
+                TempData["Success"] = $"Tạo tài khoản Mentor '{mentor.Username}' thành công!";
+                return RedirectToAction("ManageMentors");
+            }
+            else
+            {
+                TempData["Error"] = "Không thể tạo tài khoản!";
+                return View(model);
+            }
+        }
+
+        // Xóa Mentor
+        [HttpPost]
+        public IActionResult DeleteMentor(int id)
+        {
+            var userId = GetCurrentUserId();
+            if (userId == 0)
+                return Json(new { success = false, message = "Không có quyền!" });
+
+            var mentor = _userService.GetUserById(id);
+            if (mentor == null || mentor.Role != UserRole.Mentor)
+                return Json(new { success = false, message = "Không tìm thấy Mentor!" });
+
+            if (_userService.DeleteUser(id))
+            {
+                return Json(new { success = true, message = "Xóa Mentor thành công!" });
+            }
+            else
+            {
+                return Json(new { success = false, message = "Không thể xóa Mentor!" });
+            }
+        }
+
+        // Reset mật khẩu Mentor
+        [HttpPost]
+        public IActionResult ResetMentorPassword(int id, string newPassword)
+        {
+            var userId = GetCurrentUserId();
+            if (userId == 0)
+                return Json(new { success = false, message = "Không có quyền!" });
+
+            var mentor = _userService.GetUserById(id);
+            if (mentor == null || mentor.Role != UserRole.Mentor)
+                return Json(new { success = false, message = "Không tìm thấy Mentor!" });
+
+            mentor.Password = newPassword;
+            if (_userService.UpdateUser(mentor))
+            {
+                return Json(new { success = true, message = "Reset mật khẩu thành công!" });
+            }
+            else
+            {
+                return Json(new { success = false, message = "Không thể reset mật khẩu!" });
+            }
+        }
     }
 }
