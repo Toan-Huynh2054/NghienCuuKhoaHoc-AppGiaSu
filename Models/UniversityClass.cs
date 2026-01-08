@@ -44,9 +44,10 @@
 
     public enum ClassMemberRole
     {
-        Teacher,  // Giáo viên
-        Student,  // Học viên
-        Mentor    // Mentor (được MentorManager quản lý)
+        Teacher,        // Giáo viên
+        Student,        // Học viên
+        MentorManager,  // Quản lý Mentor
+        Mentor          // Mentor (được MentorManager quản lý)
     }
 
     // Bài tập của lớp học

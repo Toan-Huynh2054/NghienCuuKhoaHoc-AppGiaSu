@@ -19,8 +19,8 @@
 </div>
 
 <!-- Class Info -->
-<div class="row g-4 mb-4">
-    <div class="col-md-4">
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
         <div class="card border-0 shadow-sm text-center">
             <div class="card-body">
                 <i class="bi bi-people text-primary" style="font-size: 2.5rem;"></i>
@@ -29,7 +29,7 @@
             </div>
         </div>
     </div>
-    <div class="col-md-4">
+    <div class="col-6 col-md-3">
         <div class="card border-0 shadow-sm text-center">
             <div class="card-body">
                 <i class="bi bi-person-badge text-success" style="font-size: 2.5rem;"></i>
@@ -38,7 +38,25 @@
             </div>
         </div>
     </div>
-    <div class="col-md-4">
+    <div class="col-6 col-md-2">
+        <div class="card border-0 shadow-sm text-center">
+            <div class="card-body">
+                <i class="bi bi-award" style="font-size: 2.5rem; color: #9333EA;"></i>
+                <h3 class="mt-2 mb-0" style="color: #9333EA;">@(Model.Members?.Count(m => m.Role == Webgiasu.Models.ClassMemberRole.MentorManager) ?? 0)</h3>
+                <small class="text-muted">MentorManager</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-2">
+        <div class="card border-0 shadow-sm text-center">
+            <div class="card-body">
+                <i class="bi bi-star" style="font-size: 2.5rem; color: #8B5E3C;"></i>
+                <h3 class="mt-2 mb-0" style="color: #8B5E3C;">@(Model.Members?.Count(m => m.Role == Webgiasu.Models.ClassMemberRole.Mentor) ?? 0)</h3>
+                <small class="text-muted">Mentor</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-md-2">
         <div class="card border-0 shadow-sm text-center">
             <div class="card-body">
                 @if (Model.Status == Webgiasu.Models.ClassStatus.Active)
@@ -94,6 +112,7 @@
                             <select id="memberRole" class="form-select">
                                 <option value="Student">Học viên</option>
                                 <option value="Teacher">Giáo viên</option>
+                                <option value="MentorManager">MentorManager</option>
                                 <option value="Mentor">Mentor</option>
                             </select>
                         </div>
@@ -193,10 +212,53 @@
             </div>
         </div>
 
+        <!-- MentorManagers List -->
+        <div class="card border-0 shadow-sm mb-3">
+            <div class="card-header text-white" style="background: linear-gradient(135deg, #9333EA 0%, #A855F7 100%);">
+                <h6 class="mb-0"><i class="bi bi-award me-2"></i>MentorManager</h6>
+            </div>
+            <div class="card-body">
+                @if (Model.Members?.Any(m => m.Role == Webgiasu.Models.ClassMemberRole.MentorManager) == true)
+                {
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Họ tên</th>
+                                    <th>Email</th>
+                                    <th>Ngày tham gia</th>
+                                    <th>Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var member in Model.Members.Where(m => m.Role == Webgiasu.Models.ClassMemberRole.MentorManager))
+                                {
+                                    <tr>
+                                        <td>@member.User?.FullName</td>
+                                        <td>@member.User?.Email</td>
+                                        <td>@member.JoinedDate.ToString("dd/MM/yyyy")</td>
+                                        <td>
+                                            <button onclick="removeMember(@member.Id)" class="btn btn-sm btn-outline-danger">
+                                                <i class="bi bi-trash"></i> Xóa
+                                            </button>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <p class="text-muted text-center py-3 mb-0">Chưa có MentorManager nào</p>
+                }
+            </div>
+        </div>
+
         <!-- Mentors List -->
         <div class="card border-0 shadow-sm">
-            <div class="card-header bg-warning text-dark">
-                <h6 class="mb-0"><i class="bi bi-award me-2"></i>Mentor</h6>
+            <div class="card-header text-white" style="background: linear-gradient(135deg, #8B5E3C 0%, #A0826D 100%);">
+                <h6 class="mb-0"><i class="bi bi-star me-2"></i>Mentor</h6>
             </div>
             <div class="card-body">
                 @if (Model.Members?.Any(m => m.Role == Webgiasu.Models.ClassMemberRole.Mentor) == true)
