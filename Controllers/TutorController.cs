@@ -105,6 +105,47 @@ namespace Webgiasu.Controllers
             }
         }
 
+        // Personal Statistics
+        public async Task<IActionResult> PersonalStatistics()
+        {
+            try
+            {
+                var userId = GetCurrentUserId();
+                if (userId == 0) return RedirectToAction("Login", "Account");
+
+                var model = new TutorDashboardViewModel
+                {
+                    AvailableProblems = _problemService.GetAvailableProblems(),
+                    MyAssignedProblems = _problemService.GetProblemsByTutorId(userId),
+                    MySolutions = _solutionService.GetSolutionsByTutorId(userId)
+                };
+
+                // Calculate total earnings
+                model.TotalEarnings = 0;
+                foreach (var solution in model.MySolutions)
+                {
+                    var problem = _problemService.GetProblemById(solution.ProblemId);
+                    if (problem != null)
+                    {
+                        model.TotalEarnings += (int)problem.Price;
+                    }
+                }
+
+                // Get average rating
+                var avgRating = await _ratingService.GetAverageRatingForTutorAsync(userId);
+                ViewBag.AverageRating = avgRating;
+                ViewBag.TotalRatings = (await _ratingService.GetRatingsByTutorIdAsync(userId)).Count;
+
+                return View(model);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"❌ Error in PersonalStatistics: {ex.Message}");
+                TempData["Error"] = "Đã xảy ra lỗi khi tải thống kê!";
+                return RedirectToAction("Dashboard");
+            }
+        }
+
         public IActionResult AvailableProblems()
         {
             try

@@ -100,6 +100,41 @@ namespace Webgiasu.Controllers
             }
         }
 
+        // Personal Statistics
+        public IActionResult PersonalStatistics()
+        {
+            try
+            {
+                var userId = GetCurrentUserId();
+                if (userId == 0) return RedirectToAction("Login", "Account");
+
+                var model = new StudentDashboardViewModel
+                {
+                    MyProblems = _problemService.GetProblemsByStudentId(userId),
+                    Solutions = new List<Solution>(),
+                    Payments = _paymentService.GetPaymentsByStudentId(userId)
+                };
+
+                // Get solutions for student's problems
+                foreach (var problem in model.MyProblems)
+                {
+                    var solution = _solutionService.GetSolutionByProblemId(problem.Id);
+                    if (solution != null)
+                    {
+                        model.Solutions.Add(solution);
+                    }
+                }
+
+                return View(model);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"❌ Error in PersonalStatistics: {ex.Message}");
+                TempData["Error"] = "Đã xảy ra lỗi khi tải thống kê!";
+                return RedirectToAction("Dashboard");
+            }
+        }
+
         [HttpGet]
         public IActionResult CreateProblem()
         {

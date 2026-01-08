@@ -36,11 +36,23 @@ namespace Webgiasu.Controllers
                 .Select(cm => cm.UserId)
                 .Distinct()
                 .Count();
+            var totalMentorManagers = _db.ClassMembers
+                .Where(cm => cm.Class!.UniversityId == userId && cm.Role == ClassMemberRole.MentorManager)
+                .Select(cm => cm.UserId)
+                .Distinct()
+                .Count();
+            var totalMentors = _db.ClassMembers
+                .Where(cm => cm.Class!.UniversityId == userId && cm.Role == ClassMemberRole.Mentor)
+                .Select(cm => cm.UserId)
+                .Distinct()
+                .Count();
 
             ViewBag.TotalClasses = totalClasses;
             ViewBag.ActiveClasses = activeClasses;
             ViewBag.TotalStudents = totalStudents;
             ViewBag.TotalTeachers = totalTeachers;
+            ViewBag.TotalMentorManagers = totalMentorManagers;
+            ViewBag.TotalMentors = totalMentors;
 
             // Lớp học gần đây
             var recentClasses = _db.UniversityClasses
@@ -234,6 +246,58 @@ namespace Webgiasu.Controllers
             return View(teachers);
         }
 
+        // Quản lý MentorManager
+        public IActionResult MentorManagers()
+        {
+            var userId = HttpContext.Session.GetInt32("UserId");
+            if (userId == null) return RedirectToAction("Login", "Account");
+
+            var mentorManagers = _db.ClassMembers
+                .Include(cm => cm.User)
+                .Include(cm => cm.Class)
+                .Where(cm => cm.Class!.UniversityId == userId && cm.Role == ClassMemberRole.MentorManager)
+                .Select(cm => new
+                {
+                    MentorManager = cm.User,
+                    Classes = _db.ClassMembers
+                        .Include(m => m.Class)
+                        .Where(m => m.UserId == cm.UserId && m.Class!.UniversityId == userId && m.Role == ClassMemberRole.MentorManager)
+                        .Select(m => m.Class)
+                        .ToList()
+                })
+                .GroupBy(x => x.MentorManager!.Id)
+                .Select(g => g.First())
+                .ToList();
+
+            return View(mentorManagers);
+        }
+
+        // Quản lý Mentor
+        public IActionResult Mentors()
+        {
+            var userId = HttpContext.Session.GetInt32("UserId");
+            if (userId == null) return RedirectToAction("Login", "Account");
+
+            var mentors = _db.ClassMembers
+                .Include(cm => cm.User)
+                .Include(cm => cm.Class)
+                .Where(cm => cm.Class!.UniversityId == userId && cm.Role == ClassMemberRole.Mentor)
+                .Select(cm => new
+                {
+                    Mentor = cm.User,
+                    Classes = _db.ClassMembers
+                        .Include(m => m.Class)
+                        .Where(m => m.UserId == cm.UserId && m.Class!.UniversityId == userId && m.Role == ClassMemberRole.Mentor)
+                        .Select(m => m.Class)
+                        .ToList()
+                })
+                .GroupBy(x => x.Mentor!.Id)
+                .Select(g => g.First())
+                .ToList();
+
+            return View(mentors);
+        }
+
         // Thống kê
         public IActionResult Statistics()
         {
@@ -307,6 +371,112 @@ namespace Webgiasu.Controllers
             ViewBag.TopClasses = topClasses;
 
             return View();
+        }
+
+        // ==================== TẠO MENTORMANAGER ====================
+        
+        // Tạo MentorManager - GET
+        [HttpGet]
+        public IActionResult CreateMentorManager()
+        {
+            var userId = HttpContext.Session.GetInt32("UserId");
+            if (userId == null) return RedirectToAction("Login", "Account");
+
+            var user = _db.Users.Find(userId);
+            if (user == null || user.Role != UserRole.University)
+                return RedirectToAction("Login", "Account");
+
+            return View();
+        }
+
+        // Tạo MentorManager - POST
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult CreateMentorManager(string username, string password, string confirmPassword, 
+            string fullName, string email, string phone, string faculty, string major)
+        {
+            var userId = HttpContext.Session.GetInt32("UserId");
+            if (userId == null) return RedirectToAction("Login", "Account");
+
+            var user = _db.Users.Find(userId);
+            if (user == null || user.Role != UserRole.University)
+                return RedirectToAction("Login", "Account");
+
+            // Validate
+            if (string.IsNullOrWhiteSpace(username) || string.IsNullOrWhiteSpace(password) || 
+                string.IsNullOrWhiteSpace(fullName) || string.IsNullOrWhiteSpace(email))
+            {
+                TempData["Error"] = "Vui lòng điền đầy đủ thông tin bắt buộc!";
+                return View();
+            }
+
+            if (password != confirmPassword)
+            {
+                TempData["Error"] = "Mật khẩu xác nhận không khớp!";
+                return View();
+            }
+
+            // Kiểm tra username đã tồn tại
+            if (_db.Users.Any(u => u.Username == username))
+            {
+                TempData["Error"] = "Tên đăng nhập đã tồn tại!";
+                return View();
+            }
+
+            // Kiểm tra email đã tồn tại
+            if (_db.Users.Any(u => u.Email == email))
+            {
+                TempData["Error"] = "Email đã được sử dụng!";
+                return View();
+            }
+
+            // Tạo MentorManager
+            var mentorManager = new User
+            {
+                Username = username,
+                Password = password,
+                FullName = fullName,
+                Email = email,
+                PhoneNumber = phone,
+                Faculty = faculty,
+                Major = major,
+                Role = UserRole.MentorManager,
+                IsApproved = true,
+                RegisteredDate = DateTime.Now
+            };
+
+            _db.Users.Add(mentorManager);
+            _db.SaveChanges();
+
+            TempData["Success"] = $"Tạo tài khoản MentorManager '{mentorManager.Username}' thành công!";
+            return RedirectToAction("MentorManagers");
+        }
+
+        // Xóa MentorManager
+        [HttpPost]
+        public IActionResult DeleteMentorManager(int id)
+        {
+            var userId = HttpContext.Session.GetInt32("UserId");
+            if (userId == 0)
+                return Json(new { success = false, message = "Không có quyền!" });
+
+            var user = _db.Users.Find(userId);
+            if (user == null || user.Role != UserRole.University)
+                return Json(new { success = false, message = "Không có quyền!" });
+
+            var mentorManager = _db.Users.Find(id);
+            if (mentorManager == null || mentorManager.Role != UserRole.MentorManager)
+                return Json(new { success = false, message = "Không tìm thấy MentorManager!" });
+
+            // Kiểm tra xem MentorManager có đang tham gia lớp nào không
+            var isInClass = _db.ClassMembers.Any(cm => cm.UserId == id);
+            if (isInClass)
+                return Json(new { success = false, message = "Không thể xóa MentorManager đang tham gia lớp học!" });
+
+            _db.Users.Remove(mentorManager);
+            _db.SaveChanges();
+
+            return Json(new { success = true, message = "Xóa MentorManager thành công!" });
         }
     }
 }
