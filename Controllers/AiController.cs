@@ -14,6 +14,7 @@ namespace Webgiasu.Controllers
             _logger = logger;
         }
 
+        // ✅ HÀM CŨ: Hỏi bài (GỢI Ý, không giải chi tiết)
         [HttpPost("ask")]
         public async Task<IActionResult> Ask([FromBody] AiRequest req)
         {
@@ -22,7 +23,6 @@ namespace Webgiasu.Controllers
 
             try
             {
-                // ✅ Xây dựng prompt với context bài toán
                 var contextInfo = "";
                 if (req.ProblemContext != null)
                 {
@@ -32,40 +32,76 @@ namespace Webgiasu.Controllers
 - Môn học: {req.ProblemContext.Type}
 - Độ khó: {req.ProblemContext.Difficulty}
 - Nội dung: {req.ProblemContext.Description}
-
 ";
                 }
 
-                var prompt = $@"{contextInfo}Bạn là trợ lý học tập thông minh cho học sinh.
-Nhiệm vụ: Chỉ gợi ý HƯỚNG GIẢI, KHÔNG giải chi tiết hoàn chỉnh.
+                var prompt = $@"{contextInfo}Bạn là trợ lý học tập thông minh.
+Nhiệm vụ: CHỈ GỢI Ý HƯỚNG GIẢI, KHÔNG giải chi tiết.
 
 Quy tắc:
-- Trả lời ngắn gọn, dễ hiểu bằng tiếng Việt
-- Nếu có hình ảnh, hãy phân tích hình học trong ảnh
+- Trả lời ngắn gọn bằng tiếng Việt
 - Gợi ý phương pháp, công thức cần dùng
-- Khuyến khích học sinh tự suy nghĩ và thực hành
-- Nếu học sinh hỏi công thức, chỉ nêu tên và dạng tổng quát
-- Output ra màn hình theo cấu trúc như sau:
-1. Phân tích đề bài ngắn gọn
-2. Gợi ý phương pháp giải
-- Không giải chi tiết từng bước.
+- Khuyến khích tự suy nghĩ
+- KHÔNG giải từng bước chi tiết
 
-Câu hỏi của học sinh: {req.Message}";
+Câu hỏi: {req.Message}";
 
-                // ✅ Gọi API với ảnh (nếu có)
-                var imageUrl = req.ProblemContext?.ImageUrl;
-                var answer = await _gemini.AskWithImageAsync(prompt, imageUrl);
-
+                var answer = await _gemini.AskWithImageAsync(prompt, req.ProblemContext?.ImageUrl);
                 return Ok(new { reply = answer });
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "💥 Lỗi xử lý câu hỏi");
-                return StatusCode(500, new { error = "Lỗi server. Vui lòng thử lại." });
+                return StatusCode(500, new { error = "Lỗi server" });
             }
+        }
+
+        // ✅ HÀM MỚI: Tìm tài liệu học tập
+        [HttpPost("search-documents")]
+        public async Task<IActionResult> SearchDocuments([FromBody] DocumentRequest req)
+        {
+            if (string.IsNullOrWhiteSpace(req?.Query) && string.IsNullOrWhiteSpace(req?.ImageUrl))
+                return BadRequest(new { error = "Vui lòng nhập nội dung hoặc cung cấp ảnh bài toán" });
+
+            try
+            {
+                _logger.LogInformation("📥 Document search - Query: '{Query}', Image: '{ImageUrl}'",
+                    req.Query ?? "(empty)", req.ImageUrl ?? "(empty)");
+
+                var result = await _gemini.SearchDocumentsWithAI(req.Query ?? "", req.ImageUrl);
+
+                return Ok(new
+                {
+                    message = result.Message,
+                    requiredKnowledge = result.RequiredKnowledge,
+                    extractedKeywords = result.ExtractedKeywords, // ✅ THÊM MỚI
+                    documents = result.Documents.Select(d => new
+                    {
+                        title = d.Title,
+                        url = d.Url,
+                        snippet = d.Snippet,
+                        fileType = d.FileType,
+                        sourceDomain = d.SourceDomain
+                    })
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "💥 Lỗi tìm tài liệu");
+                return StatusCode(500, new { error = "Lỗi server: " + ex.Message });
+            }
+        }
+
+        // ✅ CẬP NHẬT DocumentRequest model
+        public class DocumentRequest
+        {
+            public string Query { get; set; } = string.Empty;
+            public string? ImageUrl { get; set; } // ✅ Thêm field mới
         }
     }
 
+
+    // Request models cũ giữ nguyên...
     public class AiRequest
     {
         public string Message { get; set; } = string.Empty;
@@ -78,6 +114,6 @@ Câu hỏi của học sinh: {req.Message}";
         public string Description { get; set; } = string.Empty;
         public string Type { get; set; } = string.Empty;
         public string Difficulty { get; set; } = string.Empty;
-        public string? ImageUrl { get; set; } // ✅ Thêm trường này
+        public string? ImageUrl { get; set; }
     }
 }

@@ -1555,6 +1555,7 @@ namespace Webgiasu.Controllers
 
         // ✅ UPDATE CreateProblem POST method
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public IActionResult CreateProblem(CreateProblemViewModel model, decimal? CustomPrice)
         {
             try
@@ -1569,12 +1570,10 @@ namespace Webgiasu.Controllers
 
                     if (CustomPrice.HasValue && CustomPrice.Value >= 10000)
                     {
-                        // Sử dụng giá tùy chỉnh
                         price = CustomPrice.Value;
                     }
                     else
                     {
-                        // Sử dụng giá mặc định theo cấp học
                         price = model.Difficulty switch
                         {
                             DifficultyLevel.TieuHoc => 30000,
@@ -1585,6 +1584,57 @@ namespace Webgiasu.Controllers
                         };
                     }
 
+                    // ✅ XỬ LÝ UPLOAD ẢNH
+                    string? imageUrl = "/images/default.jpg"; // Mặc định
+
+                    if (model.ImageFile != null && model.ImageFile.Length > 0)
+                    {
+                        // Validate image file
+                        var allowedImageExtensions = new[] { ".jpg", ".jpeg", ".png", ".gif" };
+                        var allowedImageMimeTypes = new[]
+                        {
+                    "image/jpeg",
+                    "image/png",
+                    "image/gif"
+                };
+
+                        var imageExt = Path.GetExtension(model.ImageFile.FileName).ToLowerInvariant();
+
+                        if (!allowedImageExtensions.Contains(imageExt))
+                        {
+                            ModelState.AddModelError("ImageFile", "Chỉ cho phép file ảnh JPG, PNG, GIF.");
+                            return View(model);
+                        }
+
+                        if (!allowedImageMimeTypes.Contains(model.ImageFile.ContentType))
+                        {
+                            ModelState.AddModelError("ImageFile", "Định dạng ảnh không hợp lệ.");
+                            return View(model);
+                        }
+
+                        if (model.ImageFile.Length > 5 * 1024 * 1024) // 5MB
+                        {
+                            ModelState.AddModelError("ImageFile", "Ảnh tối đa 5MB.");
+                            return View(model);
+                        }
+
+                        // ✅ LƯU ẢNH VÀO wwwroot/images
+                        var imageUploadDir = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot/images");
+                        Directory.CreateDirectory(imageUploadDir); // Tạo thư mục nếu chưa có
+
+                        var imageFileName = $"{Guid.NewGuid()}{imageExt}";
+                        var imageFilePath = Path.Combine(imageUploadDir, imageFileName);
+
+                        using (var stream = new FileStream(imageFilePath, FileMode.Create))
+                        {
+                            model.ImageFile.CopyTo(stream);
+                        }
+
+                        imageUrl = "/images/" + imageFileName;
+                        Console.WriteLine($"✅ Đã lưu ảnh: {imageFilePath}");
+                    }
+
+                    // ✅ XỬ LÝ UPLOAD FILE ĐÍNH KÈM
                     string? attachmentUrl = null;
 
                     if (model.AttachmentFile != null && model.AttachmentFile.Length > 0)
@@ -1611,34 +1661,37 @@ namespace Webgiasu.Controllers
                             return View(model);
                         }
 
-                        if (model.AttachmentFile.Length > 10 * 1024 * 1024)
+                        if (model.AttachmentFile.Length > 10 * 1024 * 1024) // 10MB
                         {
                             ModelState.AddModelError("AttachmentFile", "File tối đa 10MB.");
                             return View(model);
                         }
 
-                        // Upload file
+                        // ✅ LƯU FILE VÀO wwwroot/files
                         var uploadDir = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot/files");
-                        Directory.CreateDirectory(uploadDir);
+                        Directory.CreateDirectory(uploadDir); // Tạo thư mục nếu chưa có
 
                         var fileName = $"{Guid.NewGuid()}{ext}";
                         var filePath = Path.Combine(uploadDir, fileName);
 
-                        using var stream = new FileStream(filePath, FileMode.Create);
-                        model.AttachmentFile.CopyTo(stream);
+                        using (var stream = new FileStream(filePath, FileMode.Create))
+                        {
+                            model.AttachmentFile.CopyTo(stream);
+                        }
 
                         attachmentUrl = "/files/" + fileName;
+                        Console.WriteLine($"✅ Đã lưu file: {filePath}");
                     }
 
-                    // Create Problem
+                    // ✅ TẠO PROBLEM
                     var problem = new Problem
                     {
                         StudentId = userId,
                         Title = model.Title,
                         Description = model.Description,
                         Type = model.Type,
-                        Difficulty = model.Difficulty,  // Giờ là cấp học
-                        ImageUrl = model.ImageFile != null ? $"/images/{model.ImageFile.FileName}" : "/images/default.jpg",
+                        Difficulty = model.Difficulty,
+                        ImageUrl = imageUrl,
                         AttachmentFile = attachmentUrl,
                         Deadline = model.Deadline,
                         Price = price,
@@ -1660,15 +1713,21 @@ namespace Webgiasu.Controllers
                         // ✅ TẠO NOTIFICATION
                         _notificationService.NotifyProblemCreated(userId, problem.Id, problem.Title);
 
-                        TempData["Success"] = "Đăng bài toán thành công!";
+                        TempData["Success"] = "✅ Đăng bài toán thành công!";
                         return RedirectToAction("Dashboard");
                     }
+                    else
+                    {
+                        TempData["Error"] = "Không thể tạo bài toán. Vui lòng thử lại!";
+                    }
                 }
+
                 return View(model);
             }
             catch (Exception ex)
             {
                 Console.WriteLine($"❌ Error in CreateProblem POST: {ex.Message}");
+                Console.WriteLine($"   Stack trace: {ex.StackTrace}");
                 TempData["Error"] = "Đã xảy ra lỗi khi tạo bài toán!";
                 return View(model);
             }

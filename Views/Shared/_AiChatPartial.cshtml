@@ -18,6 +18,7 @@
         </div>
     </div>
     <div class="card-footer bg-white">
+        <!-- ✅ THÊM NÚT TÌM TÀI LIỆU -->
         <div class="mb-2">
             <button class="btn btn-sm btn-outline-primary me-2" onclick="askQuickQuestion('Bài này cần dùng kiến thức gì?')">
                 💡 Cần kiến thức gì?
@@ -25,16 +26,41 @@
             <button class="btn btn-sm btn-outline-success me-2" onclick="askQuickQuestion('Gợi ý cách tiếp cận bài này')">
                 🎯 Cách tiếp cận
             </button>
-            <button class="btn btn-sm btn-outline-warning" onclick="askQuickQuestion('Công thức nào cần dùng?')">
+            <button class="btn btn-sm btn-outline-warning me-2" onclick="askQuickQuestion('Công thức nào cần dùng?')">
                 📐 Công thức
             </button>
             @if (!string.IsNullOrEmpty(Model?.Problem?.ImageUrl))
             {
-                <button class="btn btn-sm btn-outline-info" onclick="askQuickQuestion('Phân tích hình vẽ trong ảnh')">
+                <button class="btn btn-sm btn-outline-info me-2" onclick="askQuickQuestion('Phân tích hình vẽ trong ảnh')">
                     📸 Phân tích hình
                 </button>
             }
+            <!-- ✅ NÚT MỚI: TÌM TÀI LIỆU -->
+            <button class="btn btn-sm btn-outline-danger" onclick="toggleDocumentSearch()">
+                📚 Tìm tài liệu
+            </button>
         </div>
+
+        <!-- ✅ FORM TÌM TÀI LIỆU (ẨN MẶC ĐỊNH) -->
+        <div id="documentSearchBox" class="mb-3" style="display:none;">
+            <div class="card border-danger">
+                <div class="card-header bg-danger text-white py-2">
+                    <small><i class="bi bi-book"></i> Tìm tài liệu học tập (PDF, DOC)</small>
+                </div>
+                <div class="card-body p-2">
+                    <div class="input-group input-group-sm">
+                        <input id="docQuery" class="form-control"
+                               placeholder="VD: Tài liệu phương trình bậc 2 lớp 9" />
+                        <button id="docSearchBtn" class="btn btn-danger" onclick="searchDocuments()">
+                            <i class="bi bi-search"></i> Tìm
+                        </button>
+                    </div>
+                    <div id="docResults" class="mt-2"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- FORM CHAT AI -->
         <div class="input-group">
             <input id="userMsg" class="form-control" placeholder="Hỏi AI về bài toán này..." />
             <button class="btn btn-primary" onclick="sendMsg()">
@@ -81,19 +107,158 @@
         }
     }
 
+    // ✅ TOGGLE HIỂN THỊ FORM TÌM TÀI LIỆU
+    function toggleDocumentSearch() {
+        const box = document.getElementById('documentSearchBox');
+        if (box.style.display === 'none') {
+            box.style.display = 'block';
+            document.getElementById('docQuery').focus();
+        } else {
+            box.style.display = 'none';
+        }
+    }
+
+    // ✅ HÀM TÌM TÀI LIỆU — FIXED: use actual DOM elements and safe imageUrl
+    async function searchDocuments() {
+    const queryInput = document.getElementById('docQuery');
+    const docResultsDiv = document.getElementById('docResults');
+    const docSearchBtn = document.getElementById('docSearchBtn');
+
+    if (!queryInput || !docResultsDiv || !docSearchBtn) {
+        console.error('❌ DOM missing');
+        return;
+    }
+
+    const query = (queryInput.value || '').trim();
+    if (!query) {
+        alert('⚠️ Vui lòng nhập nội dung cần tìm');
+        return;
+    }
+
+    docResultsDiv.innerHTML = '<div class="text-center"><div class="spinner-border text-primary"></div><p class="mt-2">🔍 Đang phân tích ảnh và tìm tài liệu...</p></div>';
+    docSearchBtn.disabled = true;
+
+    try {
+        const payload = {
+            query: query,
+            imageUrl: problemContext?.ImageUrl || ''
+        };
+
+        console.log('📤 Sending:', payload);
+
+        const response = await fetch('/api/ai/search-documents', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+
+        if (!response.ok) {
+            const err = await response.json().catch(() => ({ error: `HTTP ${response.status}` }));
+            throw new Error(err.error || `Lỗi API: ${response.status}`);
+        }
+
+        const data = await response.json();
+        console.log('📥 Results:', data);
+
+        let html = '';
+
+        // ✅ HIỂN THỊ KEYWORDS ĐÃ TRÍCH XUẤT
+        if (data.extractedKeywords && data.extractedKeywords.length > 0) {
+            html += `
+                <div class="alert alert-primary mb-3">
+                    <h6 class="mb-2"><i class="bi bi-tags me-2"></i><strong>Từ khóa đã phát hiện:</strong></h6>
+                    <div class="d-flex flex-wrap gap-2">
+                        ${data.extractedKeywords.map(k => `
+                            <span class="badge bg-primary">${escapeHtml(k)}</span>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        // ✅ HIỂN THỊ KIẾN THỨC CẦN HỌC
+        if (data.requiredKnowledge && data.requiredKnowledge.length > 0) {
+            html += `
+                <div class="alert alert-info mb-3">
+                    <h6 class="mb-2"><i class="bi bi-lightbulb me-2"></i><strong>Kiến thức nền cần học:</strong></h6>
+                    <ul class="mb-0 small">
+                        ${data.requiredKnowledge.map(k => `<li>${escapeHtml(k)}</li>`).join('')}
+                    </ul>
+                </div>
+            `;
+        }
+
+        // ✅ HIỂN THỊ TÀI LIỆU
+        if (data.documents && data.documents.length > 0) {
+            html += `<div class="alert alert-success"><i class="bi bi-check-circle me-2"></i>${escapeHtml(data.message || 'Đã tìm thấy tài liệu')}</div>`;
+
+            data.documents.forEach(doc => {
+                html += `
+                    <div class="card mb-2">
+                        <div class="card-body">
+                            <h6 class="card-title">
+                                <i class="bi bi-file-pdf text-danger me-2"></i>${escapeHtml(doc.title || 'Tài liệu học tập')}
+                            </h6>
+                            ${doc.snippet ? `<p class="card-text small text-muted">${escapeHtml(doc.snippet)}</p>` : ''}
+                            <div class="d-flex gap-2 align-items-center">
+                                <a href="${escapeAttr(doc.url)}" target="_blank" rel="noopener" class="btn btn-sm btn-primary">
+                                    <i class="bi bi-download me-1"></i>Tải xuống PDF
+                                </a>
+                                ${doc.sourceDomain ? `
+                                    <span class="badge bg-info text-dark">
+                                        <i class="bi bi-globe me-1"></i>${escapeHtml(doc.sourceDomain)}
+                                    </span>
+                                ` : ''}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+        } else {
+            html += `<div class="alert alert-warning">${escapeHtml(data.message || 'Không tìm thấy tài liệu')}</div>`;
+        }
+
+        docResultsDiv.innerHTML = html;
+    } catch (error) {
+        console.error('Error:', error);
+        docResultsDiv.innerHTML = `<div class="alert alert-danger">❌ Lỗi: ${escapeHtml(error.message || String(error))}</div>`;
+    } finally {
+        docSearchBtn.disabled = false;
+    }
+}
+
+    // ✅ ENTER KEY CHO FORM TÌM TÀI LIỆU
+    document.addEventListener('DOMContentLoaded', function() {
+        document.getElementById('docQuery')?.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                searchDocuments();
+            }
+        });
+    });
+
     function escapeHtml(text) {
         const div = document.createElement('div');
         div.textContent = text;
         return div.innerHTML;
     }
 
+    function escapeAttr(url) {
+        // Basic safety for URL attribute
+        try {
+            return encodeURI(url || '');
+        } catch {
+            return '';
+        }
+    }
+
     // ✅ Hàm format markdown từ AI response
     function formatAiResponse(text) {
+        if (!text) return '';
         // Bước 1: Xử lý **text** → <strong>text</strong>
         text = text.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
 
         // Bước 2: Xử lý *text* → bullet point
-        // Tìm các dòng bắt đầu bằng "- *" hoặc đơn giản là "*text*"
         text = text.replace(/^[\s]*-\s*\*(.+?)\*/gm, '• $1');
         text = text.replace(/(?<!<strong>)\*([^*]+?)\*(?!<\/strong>)/g, '• $1');
 
@@ -201,4 +366,23 @@
     .ai-response {
         line-height: 1.6;
     }
+
+    /* ✅ Style cho document search box */
+    #documentSearchBox .list-group-item:hover {
+        background-color: rgba(0, 123, 255, 0.05);
+    }
+
+    #docResults {
+        max-height: 400px;
+        overflow-y: auto;
+    }
+
+        #docResults::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        #docResults::-webkit-scrollbar-thumb {
+            background: #dc3545;
+            border-radius: 3px;
+        }
 </style>
